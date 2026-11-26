@@ -64,12 +64,29 @@
   }
 
   html {
-    scroll-behavior: smooth;
+    scroll-behavior: auto;
     font-family: var(--font-sans);
     background-color: var(--background);
     color: var(--foreground);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+
+  .lenis.lenis-smooth [data-lenis-prevent] {
+    overscroll-behavior: contain;
+  }
+
+  .lenis.lenis-stopped {
+    overflow: clip;
   }
 
   body {
@@ -113,11 +130,9 @@
 
 @keyframes sheet-slide-up {
   from {
-    opacity: 0;
-    transform: translateY(28px);
+    transform: translateY(100%);
   }
   to {
-    opacity: 1;
     transform: translateY(0);
   }
 }
@@ -132,7 +147,7 @@
 }
 
 .animate-sheet-slide-up {
-  animation: sheet-slide-up 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: sheet-slide-up 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .animate-overlay-fade-in {
@@ -225,6 +240,15 @@
     linear-gradient(180deg, #E8F3FA 0%, #F7FBFE 46%, #F2F8F3 100%);
 }
 
+/* Crisp light architectural grid canvas for modular card showcases */
+.architectural-grid-surface {
+  background-color: #FAFBF7;
+  background-image:
+    linear-gradient(to right, rgba(21, 41, 58, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(21, 41, 58, 0.045) 1px, transparent 1px);
+  background-size: 72px 72px;
+}
+
 /* Exact visible viewport height on mobile & desktop (accounts for mobile browser bars) */
 .hero-viewport {
   height: 100vh;
@@ -280,37 +304,62 @@
 }
 
 
-/* Vivid cerulean sky, bright cloud white, golden sunflower amber, and rich meadow green inspired by the reference image */
+/* Light blue sky gradient on top transitioning into pale horizon mist & rolling green hills */
 .horizon-gradient-surface {
-  background-color: #0D65BA;
+  background-color: #FAFBF7;
   background-image:
     radial-gradient(
-      ellipse 64% 46% at 16% 86%,
-      rgba(255, 198, 44, 0.62) 0%,
-      rgba(255, 222, 118, 0.48) 38%,
+      ellipse 78% 24% at 50% 4%,
+      rgba(255, 255, 255, 0.36) 0%,
+      rgba(227, 242, 251, 0.20) 55%,
+      transparent 100%
+    ),
+    radial-gradient(
+      ellipse 60% 22% at 18% 7%,
+      rgba(186, 222, 244, 0.48) 0%,
       transparent 78%
     ),
     radial-gradient(
-      ellipse 68% 48% at 86% 90%,
-      rgba(19, 81, 38, 0.52) 0%,
-      rgba(46, 134, 68, 0.36) 44%,
+      ellipse 60% 24% at 84% 8%,
+      rgba(176, 216, 240, 0.45) 0%,
       transparent 80%
     ),
     radial-gradient(
-      ellipse 74% 44% at 50% 52%,
-      rgba(255, 255, 255, 0.68) 0%,
-      rgba(232, 245, 253, 0.42) 52%,
-      transparent 84%
+      ellipse 68% 36% at 24% 52%,
+      rgba(254, 248, 223, 0.45) 0%,
+      transparent 76%
     ),
     linear-gradient(
       180deg,
-      #0D65BA 0%,
-      #1676CD 18%,
-      #42A2E6 40%,
-      #9FD6F7 62%,
-      #E4F2EC 82%,
-      #F3E29C 100%
+      #C7E3F5 0%,
+      #D9EEF9 9%,
+      #EAF4FB 19%,
+      #F2F7F9 30%,
+      #FAFBF7 52%,
+      #DEEFE4 100%
     );
+}
+
+/* Tactile fine-art stipple grain overlay — faint in upper mist, rich across the lower hills */
+.horizon-stipple-grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='1.7' intercept='-0.35'/%3E%3CfeFuncG type='linear' slope='1.7' intercept='-0.35'/%3E%3CfeFuncB type='linear' slope='1.7' intercept='-0.35'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='0.52'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 220px 220px;
+  mix-blend-mode: overlay;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.28) 0%,
+    rgba(0, 0, 0, 0.45) 38%,
+    rgba(0, 0, 0, 0.92) 64%,
+    rgba(0, 0, 0, 1) 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.28) 0%,
+    rgba(0, 0, 0, 0.45) 38%,
+    rgba(0, 0, 0, 0.92) 64%,
+    rgba(0, 0, 0, 1) 100%
+  );
 }
 
 @media (prefers-reduced-motion: reduce) {

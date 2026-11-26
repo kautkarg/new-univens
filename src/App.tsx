@@ -1,5 +1,7 @@
-import React, { useEffect, useState } from "react";
-import { PageRoute } from "./data/univensData";
+import React, { useEffect, useRef, useState } from "react";
+import Lenis from "lenis";
+import { MotionConfig } from "motion/react";
+import { CORE_STRENGTHS, HomeSection } from "./data/univensData";
 import { CxoBriefSelector } from "./components/CxoBriefSelector";
 import { Footer } from "./components/Footer";
 import { Navbar } from "./components/Navbar";
@@ -10,78 +12,143 @@ import {
   SheetHeader,
   SheetTitle,
 } from "./components/ui/sheet";
-import { AboutPage } from "./pages/AboutPage";
-import { CaseStudiesPage } from "./pages/CaseStudiesPage";
-import { ContactPage } from "./pages/ContactPage";
 import { HomePage } from "./pages/HomePage";
-import { OfferingsPage } from "./pages/OfferingsPage";
-import { PossibilitiesPage } from "./pages/PossibilitiesPage";
 
-function parseHashRoute(): { page: PageRoute; slug: string | null } {
-  const raw = window.location.hash.replace(/^#/, "");
-  if (!raw || raw === "home") return { page: "home", slug: null };
-  if (raw === "about") return { page: "about", slug: null };
-  if (raw === "offerings") return { page: "offerings", slug: null };
-  if (raw.startsWith("offerings/")) {
-    return {
-      page: "offerings",
-      slug: raw.replace("offerings/", "") || null,
-    };
-  }
-  if (raw === "case-studies") return { page: "case-studies", slug: null };
-  if (raw === "contact") return { page: "contact", slug: null };
-  if (raw === "possibilities") return { page: "possibilities", slug: null };
-  if (raw.startsWith("possibilities/")) {
-    return {
-      page: "possibilities",
-      slug: raw.replace("possibilities/", "") || null,
-    };
-  }
-  return { page: "home", slug: null };
-}
+const TRACKED_SECTIONS: HomeSection[] = [
+  "home",
+  "offerings",
+  "possibilities",
+  "case-studies",
+  "about",
+  "contact",
+];
+
+const FRAMER_SCROLL_EASE = (t: number) => 1 - Math.pow(1 - t, 4);
 
 export default function App() {
-  const initial = parseHashRoute();
-  const [activePage, setActivePage] = useState<PageRoute>(initial.page);
-  const [routeSlug, setRouteSlug] = useState<string | null>(initial.slug);
+  const [activeSection, setActiveSection] = useState<HomeSection>("home");
+  const [activeStrength, setActiveStrength] = useState<string>(
+    CORE_STRENGTHS[0].id
+  );
   const [briefDrawerOpen, setBriefDrawerOpen] = useState(false);
   const [briefMode, setBriefMode] = useState<"brief" | "opportunities">("brief");
   const [preselectedStrength, setPreselectedStrength] = useState<string | null>(
     null
   );
+  const lenisRef = useRef<Lenis | null>(null);
 
   useEffect(() => {
-    const onHashChange = () => {
-      const next = parseHashRoute();
-      setActivePage(next.page);
-      setRouteSlug(next.slug);
-      window.scrollTo({ top: 0, behavior: "smooth" });
+    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (motionQuery.matches) return;
+
+    const lenis = new Lenis({
+      lerp: 0.085,
+      smoothWheel: true,
+      wheelMultiplier: 0.95,
+      touchMultiplier: 1,
+      autoRaf: false,
+      prevent: (node) =>
+        Boolean(node.closest('[role="dialog"], [data-lenis-prevent]')),
+    });
+
+    lenisRef.current = lenis;
+
+    let rafId = 0;
+    const raf = (time: number) => {
+      lenis.raf(time);
+      rafId = window.requestAnimationFrame(raf);
     };
-    window.addEventListener("hashchange", onHashChange);
-    return () => window.removeEventListener("hashchange", onHashChange);
+    rafId = window.requestAnimationFrame(raf);
+
+    const handleMotionChange = (e: MediaQueryListEvent) => {
+      if (e.matches) {
+        window.cancelAnimationFrame(rafId);
+        lenis.destroy();
+        lenisRef.current = null;
+      }
+    };
+    motionQuery.addEventListener("change", handleMotionChange);
+
+    return () => {
+      motionQuery.removeEventListener("change", handleMotionChange);
+      window.cancelAnimationFrame(rafId);
+      lenis.destroy();
+      lenisRef.current = null;
+    };
   }, []);
 
-  const handleNavigate = (page: PageRoute, slug?: string) => {
-    const nextSlug = slug ?? null;
-    setActivePage(page);
-    setRouteSlug(nextSlug);
-    const nextHash =
-      (page === "possibilities" || page === "offerings") && nextSlug
-        ? `#${page}/${nextSlug}`
-        : `#${page}`;
-    if (window.location.hash !== nextHash) {
-      window.location.hash = nextHash;
+  useEffect(() => {
+    const lenis = lenisRef.current;
+    if (!lenis) return;
+    if (briefDrawerOpen) {
+      lenis.stop();
+    } else {
+      lenis.start();
     }
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
+  }, [briefDrawerOpen]);
 
-  const handleSelectBlueprintSlug = (slug: string | null) => {
-    setRouteSlug(slug);
-    const nextHash = slug ? `#possibilities/${slug}` : "#possibilities";
-    if (window.location.hash !== nextHash) {
-      window.location.hash = nextHash;
+  useEffect(() => {
+    let rafId: number | null = null;
+
+    const updateActiveSection = () => {
+      const anchorOffset = window.innerHeight * 0.35;
+      let current: HomeSection = "home";
+
+      for (const sectionId of TRACKED_SECTIONS) {
+        const el = document.getElementById(sectionId);
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= anchorOffset) {
+          current = sectionId;
+        }
+      }
+
+      setActiveSection(current);
+    };
+
+    const scheduleUpdate = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = null;
+        updateActiveSection();
+      });
+    };
+
+    updateActiveSection();
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    window.addEventListener("resize", scheduleUpdate, { passive: true });
+    return () => {
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", scheduleUpdate);
+      window.removeEventListener("resize", scheduleUpdate);
+    };
+  }, []);
+
+  const handleNavigate = (section: HomeSection, offeringId?: string) => {
+    if (offeringId) {
+      setActiveStrength(offeringId);
     }
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    setActiveSection(section);
+
+    const lenis = lenisRef.current;
+
+    if (section === "home") {
+      if (lenis) {
+        lenis.scrollTo(0, { duration: 1.15, easing: FRAMER_SCROLL_EASE });
+      } else {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+      return;
+    }
+
+    const target = document.getElementById(section);
+    if (target) {
+      if (lenis) {
+        lenis.scrollTo(target, { duration: 1.15, easing: FRAMER_SCROLL_EASE });
+      } else {
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
   };
 
   const handleOpenBrief = (
@@ -94,87 +161,52 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAFBF7] text-[#15293A]">
-      <Navbar
-        activePage={activePage}
-        activeOfferingId={activePage === "offerings" ? routeSlug : null}
-        onNavigate={handleNavigate}
-        onOpenBrief={handleOpenBrief}
-      />
+    <MotionConfig reducedMotion="user">
+      <div className="min-h-screen flex flex-col bg-[#FAFBF7] text-[#15293A]">
+        <Navbar
+          activeSection={activeSection}
+          activeOfferingId={activeStrength}
+          onNavigate={handleNavigate}
+          onOpenBrief={handleOpenBrief}
+        />
 
-      <main className="flex-1">
-        {activePage === "home" && (
+        <main className="flex-1">
           <HomePage
-            onNavigate={handleNavigate}
+            activeStrength={activeStrength}
+            onSelectStrength={setActiveStrength}
             onOpenBrief={handleOpenBrief}
           />
-        )}
-        {activePage === "about" && (
-          <AboutPage
-            onNavigate={(p) => handleNavigate(p)}
-            onOpenBrief={(mode) => handleOpenBrief(mode)}
-          />
-        )}
-        {activePage === "offerings" && (
-          <OfferingsPage
-            selectedStrengthId={routeSlug}
-            onSelectStrength={(id) =>
-              handleNavigate("offerings", id === "all" ? undefined : id)
-            }
-            onNavigate={(p) => handleNavigate(p)}
-            onOpenBrief={handleOpenBrief}
-          />
-        )}
-        {activePage === "possibilities" && (
-          <PossibilitiesPage
-            selectedSlug={routeSlug}
-            onSelectSlug={handleSelectBlueprintSlug}
-            onNavigate={(p) => handleNavigate(p)}
-            onOpenBrief={handleOpenBrief}
-          />
-        )}
-        {activePage === "case-studies" && (
-          <CaseStudiesPage
-            onNavigate={(p) => handleNavigate(p)}
-            onOpenBrief={handleOpenBrief}
-          />
-        )}
-        {activePage === "contact" && (
-          <ContactPage
-            defaultMode={briefMode}
-            preselectedStrength={preselectedStrength}
-          />
-        )}
-      </main>
+        </main>
 
-      <Footer
-        onNavigate={(p) => handleNavigate(p)}
-        onOpenBrief={(mode) => handleOpenBrief(mode)}
-      />
+        <Footer
+          onNavigate={(section) => handleNavigate(section)}
+          onOpenBrief={(mode) => handleOpenBrief(mode)}
+        />
 
-      {/* Global Interactive CXO Brief & Opportunity Selector Drawer */}
-      <Sheet open={briefDrawerOpen} onOpenChange={setBriefDrawerOpen}>
-        <SheetContent side="right">
-          <SheetHeader className="pb-4 border-b border-[#D0CDD3]">
-            <SheetTitle>
-              {briefMode === "brief"
-                ? "Let's explore what's possible"
-                : "Opportunity Preference Selector"}
-            </SheetTitle>
-            <SheetDescription>
-              Share your priority or select the India capability opportunities
-              relevant to your business.
-            </SheetDescription>
-          </SheetHeader>
-          <div className="mt-5">
-            <CxoBriefSelector
-              compact
-              initialMode={briefMode}
-              preselectedStrength={preselectedStrength}
-            />
-          </div>
-        </SheetContent>
-      </Sheet>
-    </div>
+        {/* Global Interactive CXO Brief & Opportunity Selector Drawer */}
+        <Sheet open={briefDrawerOpen} onOpenChange={setBriefDrawerOpen}>
+          <SheetContent side="right">
+            <SheetHeader className="pb-4 border-b border-[#D0CDD3]">
+              <SheetTitle>
+                {briefMode === "brief"
+                  ? "Let's explore what's possible"
+                  : "Register to stay updated with opportunities of your interest"}
+              </SheetTitle>
+              <SheetDescription>
+                Tell us what you are working on, what you need to achieve or
+                where you need support.
+              </SheetDescription>
+            </SheetHeader>
+            <div className="mt-5">
+              <CxoBriefSelector
+                compact
+                initialMode={briefMode}
+                preselectedStrength={preselectedStrength}
+              />
+            </div>
+          </SheetContent>
+        </Sheet>
+      </div>
+    </MotionConfig>
   );
 }

@@ -50,13 +50,13 @@ const SheetContent = React.forwardRef<
       <DialogPrimitive.Content
         ref={ref}
         className={cn(
-          "fixed z-50 gap-4 bg-[#FAFBF7] p-6 sm:p-8 shadow-xl transition ease-out duration-200 border-[#D0CDD3] overflow-y-auto",
+          "fixed z-[60] gap-4 bg-[#FAFBF7] p-6 sm:p-8 shadow-xl transition ease-out duration-200 overflow-y-auto",
           side === "right" &&
-            "inset-y-0 right-0 h-full w-full sm:max-w-[540px] border-l",
+            "inset-y-0 right-0 h-full w-full sm:max-w-[540px] border-l border-[#D0CDD3]",
           side === "left" &&
-            "inset-y-0 left-0 h-full w-full sm:max-w-[360px] border-r",
+            "inset-y-0 left-0 h-full w-full sm:max-w-[360px] border-r border-[#D0CDD3]",
           side === "bottom" &&
-            "inset-x-3 bottom-3 max-h-[88svh] rounded-[6px] border border-[#D0CDD3]/75 bg-white p-5 sm:p-6 shadow-[0_24px_60px_-12px_rgba(11,23,18,0.35)] animate-sheet-slide-up",
+            "inset-x-2.5 bottom-0 max-h-[86dvh] rounded-t-[6px] rounded-b-none border border-b-0 border-[#15293A]/12 bg-white/95 p-5 pb-6 sm:p-6 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.98),0_-18px_48px_-12px_rgba(21,41,58,0.18)] animate-sheet-slide-up",
           className
         )}
         {...props}
