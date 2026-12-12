@@ -31,7 +31,7 @@ export const ResilientImage: React.FC<ResilientImageProps> = ({
         )}
       >
         <Compass className="mb-2 h-7 w-7 text-[#135126]/70" />
-        <p className="font-display text-sm font-medium text-[#15293A]">
+        <p className="font-display text-sm font-medium text-[#181A1B]">
           {fallbackTitle || alt}
         </p>
       </div>

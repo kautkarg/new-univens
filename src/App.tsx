@@ -23,7 +23,7 @@ const TRACKED_SECTIONS: HomeSection[] = [
   "contact",
 ];
 
-const FRAMER_SCROLL_EASE = (t: number) => 1 - Math.pow(1 - t, 4);
+const CALM_SCROLL_EASE = (t: number) => -(Math.cos(Math.PI * t) - 1) / 2;
 
 export default function App() {
   const [activeSection, setActiveSection] = useState<HomeSection>("home");
@@ -35,6 +35,10 @@ export default function App() {
   const [preselectedStrength, setPreselectedStrength] = useState<string | null>(
     null
   );
+  const [prefilledObjective, setPrefilledObjective] = useState<string | null>(
+    null
+  );
+  const [prefilledFiles, setPrefilledFiles] = useState<File[]>([]);
   const lenisRef = useRef<Lenis | null>(null);
 
   useEffect(() => {
@@ -42,9 +46,9 @@ export default function App() {
     if (motionQuery.matches) return;
 
     const lenis = new Lenis({
-      lerp: 0.085,
+      lerp: 0.1,
       smoothWheel: true,
-      wheelMultiplier: 0.95,
+      wheelMultiplier: 1,
       touchMultiplier: 1,
       autoRaf: false,
       prevent: (node) =>
@@ -134,7 +138,7 @@ export default function App() {
 
     if (section === "home") {
       if (lenis) {
-        lenis.scrollTo(0, { duration: 1.15, easing: FRAMER_SCROLL_EASE });
+        lenis.scrollTo(0, { duration: 1.25, easing: CALM_SCROLL_EASE });
       } else {
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
@@ -144,7 +148,7 @@ export default function App() {
     const target = document.getElementById(section);
     if (target) {
       if (lenis) {
-        lenis.scrollTo(target, { duration: 1.15, easing: FRAMER_SCROLL_EASE });
+        lenis.scrollTo(target, { duration: 1.25, easing: CALM_SCROLL_EASE });
       } else {
         target.scrollIntoView({ behavior: "smooth", block: "start" });
       }
@@ -153,16 +157,20 @@ export default function App() {
 
   const handleOpenBrief = (
     defaultMode: "brief" | "opportunities" = "brief",
-    strength?: string
+    strength?: string,
+    objective?: string,
+    files?: File[]
   ) => {
     setBriefMode(defaultMode);
     setPreselectedStrength(strength ?? null);
+    setPrefilledObjective(objective ?? null);
+    setPrefilledFiles(files ?? []);
     setBriefDrawerOpen(true);
   };
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen flex flex-col bg-[#FAFBF7] text-[#15293A]">
+      <div className="min-h-screen flex flex-col bg-white text-[#181A1B]">
         <Navbar
           activeSection={activeSection}
           activeOfferingId={activeStrength}
@@ -202,6 +210,8 @@ export default function App() {
                 compact
                 initialMode={briefMode}
                 preselectedStrength={preselectedStrength}
+                prefilledObjective={prefilledObjective}
+                prefilledFiles={prefilledFiles}
               />
             </div>
           </SheetContent>

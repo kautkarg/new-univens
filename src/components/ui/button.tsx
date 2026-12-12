@@ -4,22 +4,22 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 rounded-[4px] text-sm font-medium transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#135126] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAFBF7] disabled:pointer-events-none disabled:opacity-50 cursor-pointer",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 rounded-[2px] text-sm font-medium transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#135126] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAFBF7] disabled:pointer-events-none disabled:opacity-50 cursor-pointer",
   {
     variants: {
       variant: {
         default:
-          "bg-[#135126] text-white hover:bg-[#0e3f1d] active:scale-[0.99]",
-        dark:
-          "bg-[#15293A] text-white hover:bg-[#1e384e] active:scale-[0.99]",
+          "bg-[#181A1B] text-white hover:bg-[#135126]",
+        green:
+          "bg-[#135126] text-white hover:bg-[#427451]",
         accent:
-          "bg-[#FFBB40] text-[#15293A] font-semibold hover:bg-[#f2ae30] active:scale-[0.99]",
+          "bg-[#FFBB40] text-[#181A1B] font-semibold hover:bg-[#F5C24B]",
         outline:
-          "border border-[#D0CDD3] bg-white/80 text-[#15293A] hover:border-[#135126] hover:bg-[#DEEFE4]/40",
+          "border border-[#D0CDD3] bg-white text-[#181A1B] hover:border-[#135126] hover:bg-[#DEEFE4]/40",
         glass:
-          "bg-white/75 backdrop-blur-md border border-white/60 text-[#15293A] hover:bg-white/95 shadow-sm",
+          "bg-[#F4F7F5] border border-[#D0CDD3] text-[#181A1B] hover:bg-[#DEEFE4]",
         ghost:
-          "text-[#15293A] hover:bg-[#DEEFE4]/50 hover:text-[#135126]",
+          "text-[#181A1B] hover:bg-[#DEEFE4]/50 hover:text-[#135126]",
         link:
           "text-[#135126] underline-offset-4 hover:underline p-0 h-auto",
       },

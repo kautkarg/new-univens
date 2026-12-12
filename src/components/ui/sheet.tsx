@@ -14,7 +14,7 @@ const SheetOverlay = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <DialogPrimitive.Overlay
     className={cn(
-      "fixed inset-0 z-50 bg-[#15293A]/45 backdrop-blur-sm animate-overlay-fade-in transition-opacity duration-200",
+      "fixed inset-0 z-50 bg-[#181A1B]/45 animate-overlay-fade-in transition-opacity duration-300",
       className
     )}
     {...props}
@@ -50,20 +50,20 @@ const SheetContent = React.forwardRef<
       <DialogPrimitive.Content
         ref={ref}
         className={cn(
-          "fixed z-[60] gap-4 bg-[#FAFBF7] p-6 sm:p-8 shadow-xl transition ease-out duration-200 overflow-y-auto",
+          "fixed z-[60] gap-4 bg-white p-4 sm:p-6 transition ease-[cubic-bezier(0.22,1,0.36,1)] duration-300 overflow-y-auto",
           side === "right" &&
-            "inset-y-0 right-0 h-full w-full sm:max-w-[540px] border-l border-[#D0CDD3]",
+            "inset-y-0 right-0 h-full w-full sm:max-w-[540px] border-l border-[#D0CDD3] animate-sheet-slide-left",
           side === "left" &&
-            "inset-y-0 left-0 h-full w-full sm:max-w-[360px] border-r border-[#D0CDD3]",
+            "inset-y-0 left-0 h-full w-full sm:max-w-[360px] border-r border-[#D0CDD3] animate-sheet-slide-right",
           side === "bottom" &&
-            "inset-x-2.5 bottom-0 max-h-[86dvh] rounded-t-[6px] rounded-b-none border border-b-0 border-[#15293A]/12 bg-white/95 p-5 pb-6 sm:p-6 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.98),0_-18px_48px_-12px_rgba(21,41,58,0.18)] animate-sheet-slide-up",
+            "inset-x-2.5 bottom-0 max-h-[86dvh] rounded-t-[4px] rounded-b-none border border-b-0 border-[#D0CDD3] bg-white p-4 pb-6 sm:p-6 animate-sheet-slide-up",
           className
         )}
         {...props}
       >
         {children}
         {!hideCloseButton && (
-          <DialogPrimitive.Close className="absolute right-4 top-4 rounded-[4px] p-2 text-[#475D6F] hover:bg-[#F2F7F9] hover:text-[#15293A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#135126] cursor-pointer">
+          <DialogPrimitive.Close className="absolute right-4 top-4 rounded-[2px] p-2 text-[#555555] hover:bg-[#181A1B]/[0.05] hover:text-[#181A1B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#135126] cursor-pointer">
             <X className="h-5 w-5" />
             <span className="sr-only">Close</span>
           </DialogPrimitive.Close>
@@ -92,7 +92,7 @@ const SheetTitle = React.forwardRef<
   <DialogPrimitive.Title
     ref={ref}
     className={cn(
-      "font-display text-2xl font-bold tracking-tight text-[#15293A]",
+      "font-display text-xl sm:text-2xl font-normal leading-[1.3] tracking-tight text-[#181A1B]",
       className
     )}
     {...props}
@@ -106,7 +106,7 @@ const SheetDescription = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <DialogPrimitive.Description
     ref={ref}
-    className={cn("text-sm text-[#475D6F] leading-relaxed", className)}
+    className={cn("text-sm font-light text-[#555555] leading-relaxed", className)}
     {...props}
   />
 ));

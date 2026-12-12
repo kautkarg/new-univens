@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { ArrowRight, CheckCircle2, RotateCcw } from "lucide-react";
+import { ArrowRight, CheckCircle2, Paperclip, RotateCcw, X } from "lucide-react";
 import { CORE_STRENGTHS } from "../data/univensData";
 import { cn } from "../lib/utils";
 import { Button } from "./ui/button";
@@ -12,6 +12,7 @@ export interface BriefSubmissionRecord {
   mode: "brief" | "opportunities";
   interests: string[];
   objective: string;
+  attachedFiles?: string[];
   name: string;
   organization: string;
   email: string;
@@ -20,6 +21,8 @@ export interface BriefSubmissionRecord {
 interface CxoBriefSelectorProps {
   initialMode?: "brief" | "opportunities";
   preselectedStrength?: string | null;
+  prefilledObjective?: string | null;
+  prefilledFiles?: File[];
   compact?: boolean;
   onSubmitted?: (record: BriefSubmissionRecord) => void;
 }
@@ -29,6 +32,8 @@ const STORAGE_KEY = "univens_cxo_brief_latest";
 export const CxoBriefSelector: React.FC<CxoBriefSelectorProps> = ({
   initialMode = "brief",
   preselectedStrength = null,
+  prefilledObjective = null,
+  prefilledFiles = [],
   compact = false,
   onSubmitted,
 }) => {
@@ -36,7 +41,8 @@ export const CxoBriefSelector: React.FC<CxoBriefSelectorProps> = ({
   const [selectedInterests, setSelectedInterests] = useState<string[]>(() =>
     preselectedStrength ? [preselectedStrength] : ["Direction"]
   );
-  const [objective, setObjective] = useState("");
+  const [objective, setObjective] = useState(() => prefilledObjective ?? "");
+  const [attachedFiles, setAttachedFiles] = useState<File[]>(prefilledFiles);
   const [name, setName] = useState("");
   const [organization, setOrganization] = useState("");
   const [email, setEmail] = useState("");
@@ -58,6 +64,20 @@ export const CxoBriefSelector: React.FC<CxoBriefSelectorProps> = ({
       );
     }
   }, [preselectedStrength]);
+
+  useEffect(() => {
+    if (prefilledObjective) {
+      setObjective(prefilledObjective);
+      setSavedRecord(null);
+      setErrorMsg(null);
+    }
+  }, [prefilledObjective]);
+
+  useEffect(() => {
+    if (prefilledFiles.length > 0) {
+      setAttachedFiles(prefilledFiles);
+    }
+  }, [prefilledFiles]);
 
   useEffect(() => {
     try {
@@ -104,6 +124,10 @@ export const CxoBriefSelector: React.FC<CxoBriefSelectorProps> = ({
       mode,
       interests: selectedInterests,
       objective: objective.trim(),
+      attachedFiles:
+        attachedFiles.length > 0
+          ? attachedFiles.map((file) => file.name)
+          : undefined,
       name: name.trim(),
       organization: organization.trim(),
       email: email.trim(),
@@ -127,18 +151,18 @@ export const CxoBriefSelector: React.FC<CxoBriefSelectorProps> = ({
 
   if (savedRecord) {
     return (
-      <div className="rounded-[6px] border border-[#D0CDD3] bg-white p-6 sm:p-8 space-y-5">
+      <div className="rounded-[4px] border border-[#D0CDD3] bg-white p-4 sm:p-6 space-y-5">
         <div className="flex items-start gap-3">
           <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#135126]" />
           <div className="space-y-1.5">
-            <h3 className="font-display text-xl font-semibold text-[#15293A]">
+            <h3 className="font-display text-lg sm:text-xl font-medium text-[#181A1B]">
               {savedRecord.mode === "brief"
                 ? "Thank you. We have received your inquiry."
                 : "You are registered for updates."}
             </h3>
-            <p className="text-sm text-[#284054]">
+            <p className="text-sm text-[#555555]">
               We will reach out to{" "}
-              <span className="font-medium text-[#15293A]">
+              <span className="font-medium text-[#181A1B]">
                 {savedRecord.email}
               </span>
               .
@@ -146,15 +170,23 @@ export const CxoBriefSelector: React.FC<CxoBriefSelectorProps> = ({
           </div>
         </div>
 
-        <div className="border-t border-[#D0CDD3]/80 pt-4 space-y-2 text-sm text-[#284054]">
+        <div className="border-t border-[#D0CDD3]/80 pt-4 space-y-2 text-sm text-[#555555]">
           <p>
             Areas of interest:{" "}
-            <span className="font-medium text-[#15293A]">
+            <span className="font-medium text-[#181A1B]">
               {savedRecord.interests.join(" · ")}
             </span>
           </p>
           {savedRecord.objective && (
-            <p className="text-[#15293A]">{savedRecord.objective}</p>
+            <p className="text-[#181A1B]">{savedRecord.objective}</p>
+          )}
+          {savedRecord.attachedFiles && savedRecord.attachedFiles.length > 0 && (
+            <p className="text-xs text-[#555555]">
+              Included files:{" "}
+              <span className="font-medium text-[#181A1B]">
+                {savedRecord.attachedFiles.join(", ")}
+              </span>
+            </p>
           )}
         </div>
 
@@ -172,13 +204,13 @@ export const CxoBriefSelector: React.FC<CxoBriefSelectorProps> = ({
     <form
       onSubmit={handleSubmit}
       className={cn(
-        "rounded-[6px] border border-[#D0CDD3] bg-white space-y-5",
-        compact ? "p-4 sm:p-5" : "p-6 sm:p-8"
+        "rounded-[4px] border border-[#D0CDD3] bg-white space-y-5",
+        compact ? "p-4 sm:p-5" : "p-4 sm:p-6"
       )}
     >
       {/* Areas of Interest */}
       <div className="space-y-2">
-        <span className="block text-sm font-medium text-[#15293A]">
+        <span className="block text-sm font-medium text-[#181A1B]">
           Areas of interest
         </span>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
@@ -188,10 +220,10 @@ export const CxoBriefSelector: React.FC<CxoBriefSelectorProps> = ({
               <label
                 key={item}
                 className={cn(
-                  "flex items-center gap-2 rounded-[4px] border px-3 py-2 text-xs sm:text-sm transition-colors cursor-pointer",
+                  "flex items-center gap-2 rounded-[2px] border px-3 py-2 text-xs sm:text-sm transition-colors cursor-pointer",
                   checked
-                    ? "border-[#135126] bg-[#FAFBF7] text-[#15293A] font-medium"
-                    : "border-[#D0CDD3]/90 bg-white text-[#284054] hover:border-[#15293A]/40"
+                    ? "border-[#135126] bg-[#FAFBF7] text-[#181A1B] font-medium"
+                    : "border-[#D0CDD3]/90 bg-white text-[#555555] hover:border-[#181A1B]/40"
                 )}
               >
                 <Checkbox
@@ -209,7 +241,7 @@ export const CxoBriefSelector: React.FC<CxoBriefSelectorProps> = ({
       <div className="space-y-1.5">
         <label
           htmlFor={`objective-${compact ? "drawer" : "page"}`}
-          className="block text-sm font-medium text-[#15293A]"
+          className="block text-sm font-medium text-[#181A1B]"
         >
           What are you working on?
         </label>
@@ -220,6 +252,29 @@ export const CxoBriefSelector: React.FC<CxoBriefSelectorProps> = ({
           placeholder="Tell us what you need to achieve or where you need support."
           className="min-h-[72px] py-2"
         />
+        {attachedFiles.length > 0 && (
+          <div className="flex flex-wrap items-center gap-1.5 pt-1">
+            {attachedFiles.map((file, idx) => (
+              <span
+                key={`${file.name}-${file.size}-${idx}`}
+                className="inline-flex max-w-[220px] items-center gap-1 rounded-[2px] border border-[#D0CDD3] bg-[#FAFBF7] px-2 py-1 text-[11px] text-[#181A1B]"
+              >
+                <Paperclip className="h-3 w-3 shrink-0 text-[#555555]" />
+                <span className="truncate">{file.name}</span>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setAttachedFiles((prev) => prev.filter((_, i) => i !== idx))
+                  }
+                  aria-label={`Remove ${file.name}`}
+                  className="ml-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-[2px] text-[#555555] hover:text-[#181A1B] cursor-pointer"
+                >
+                  <X className="h-3 w-3" />
+                </button>
+              </span>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Contact Info */}
@@ -227,7 +282,7 @@ export const CxoBriefSelector: React.FC<CxoBriefSelectorProps> = ({
         <div className="space-y-1">
           <label
             htmlFor={`name-${compact ? "drawer" : "page"}`}
-            className="block text-xs font-medium text-[#284054]"
+            className="block text-xs font-medium text-[#555555]"
           >
             Name *
           </label>
@@ -242,7 +297,7 @@ export const CxoBriefSelector: React.FC<CxoBriefSelectorProps> = ({
         <div className="space-y-1">
           <label
             htmlFor={`org-${compact ? "drawer" : "page"}`}
-            className="block text-xs font-medium text-[#284054]"
+            className="block text-xs font-medium text-[#555555]"
           >
             Company
           </label>
@@ -257,7 +312,7 @@ export const CxoBriefSelector: React.FC<CxoBriefSelectorProps> = ({
         <div className="space-y-1">
           <label
             htmlFor={`email-${compact ? "drawer" : "page"}`}
-            className="block text-xs font-medium text-[#284054]"
+            className="block text-xs font-medium text-[#555555]"
           >
             Email *
           </label>
@@ -275,7 +330,7 @@ export const CxoBriefSelector: React.FC<CxoBriefSelectorProps> = ({
       {errorMsg && (
         <p
           role="alert"
-          className="rounded-[4px] border border-[#EB5F5A]/50 bg-[#FFC1BF]/25 px-3 py-2 text-xs sm:text-sm text-[#15293A]"
+          className="rounded-[2px] border border-[#EB5F5A]/50 bg-[#FFC1BF]/25 px-3 py-2 text-xs sm:text-sm text-[#181A1B]"
         >
           {errorMsg}
         </p>

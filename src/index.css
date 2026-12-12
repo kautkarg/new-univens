@@ -5,8 +5,8 @@
   --font-display: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
   --radius-sm: 2px;
   --radius-md: 4px;
-  --radius-lg: 6px;
-  --radius-xl: 6px;
+  --radius-lg: 4px;
+  --radius-xl: 4px;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -29,20 +29,20 @@
 }
 
 :root {
-  --background: #FAFBF7;
-  --foreground: #15293A;
+  --background: #FFFFFF;
+  --foreground: #181A1B;
   --card: #FFFFFF;
-  --card-foreground: #15293A;
+  --card-foreground: #181A1B;
   --popover: #FFFFFF;
-  --popover-foreground: #15293A;
+  --popover-foreground: #181A1B;
   --primary: #135126;
   --primary-foreground: #FFFFFF;
   --secondary: #DEEFE4;
   --secondary-foreground: #135126;
-  --muted: #EDF5FA;
-  --muted-foreground: #334A5C;
+  --muted: #FFFFFF;
+  --muted-foreground: #555555;
   --accent: #FFBB40;
-  --accent-foreground: #15293A;
+  --accent-foreground: #181A1B;
   --destructive: #EB5F5A;
   --destructive-foreground: #FFFFFF;
   --border: #D0CDD3;
@@ -121,19 +121,43 @@
 }
 
 .animate-accordion-down {
-  animation: accordion-down 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: accordion-down 0.38s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .animate-accordion-up {
-  animation: accordion-up 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: accordion-up 0.34s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @keyframes sheet-slide-up {
   from {
-    transform: translateY(100%);
+    opacity: 0.6;
+    transform: translate3d(0, 100%, 0);
   }
   to {
-    transform: translateY(0);
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes sheet-slide-left {
+  from {
+    opacity: 0.7;
+    transform: translate3d(28px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes sheet-slide-right {
+  from {
+    opacity: 0.7;
+    transform: translate3d(-28px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
   }
 }
 
@@ -147,105 +171,86 @@
 }
 
 .animate-sheet-slide-up {
-  animation: sheet-slide-up 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: sheet-slide-up 0.44s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.animate-sheet-slide-left {
+  animation: sheet-slide-left 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.animate-sheet-slide-right {
+  animation: sheet-slide-right 0.42s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .animate-overlay-fade-in {
-  animation: overlay-fade-in 0.22s ease-out;
+  animation: overlay-fade-in 0.36s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Soft frosted glass surfaces inspired by sleek digital product design */
+/* Clean flat surface helpers */
 .glass-panel {
-  background: rgba(255, 255, 255, 0.82);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  box-shadow: 0 12px 32px -12px rgba(21, 41, 58, 0.08);
+  background: #FFFFFF;
+  border: 1px solid #D0CDD3;
 }
 
 .glass-panel-subtle {
-  background: rgba(255, 255, 255, 0.68);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(208, 205, 211, 0.55);
+  background: #FFFFFF;
+  border: 1px solid #D0CDD3;
 }
 
 .glass-panel-dark {
-  background: rgba(21, 41, 58, 0.72);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: #181A1B;
   border: 1px solid rgba(255, 255, 255, 0.18);
 }
 
 .glass-nav {
-  background: rgba(250, 251, 247, 0.88);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border-bottom: 1px solid rgba(208, 205, 211, 0.6);
+  background: #FFFFFF;
 }
 
-/* Atmospheric sage-to-mist gradient inspired by calm digital product surfaces */
+/* Flat sage wash surface */
 .hero-sage-atmosphere {
-  background:
-    radial-gradient(ellipse 85% 90% at 15% 55%, rgba(19, 81, 38, 0.86) 0%, rgba(66, 116, 81, 0.72) 38%, rgba(161, 185, 168, 0.35) 68%, rgba(250, 251, 247, 0.96) 100%),
-    linear-gradient(125deg, #1b4d2b 0%, #427451 40%, #deefe4 78%, #fafbf7 100%);
+  background: #DEEFE4;
 }
 
-/* Subtle vertical fluted glass ribs over atmospheric sage washes */
-.fluted-glass-overlay {
-  background-image: repeating-linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0.07) 0px,
-    rgba(255, 255, 255, 0.07) 1px,
-    rgba(255, 255, 255, 0.015) 1px,
-    rgba(255, 255, 255, 0.015) 9px,
-    rgba(19, 81, 38, 0.03) 9px,
-    rgba(19, 81, 38, 0.03) 10px
-  );
-}
-
-/* Luminous sunlit cloud surface for calm editorial pause */
+/* Crisp pure white canvas for the light-mode architectural matrix section */
 .intro-cloud-surface {
-  background-color: #FAFBF7;
-  background-image:
-    radial-gradient(
-      ellipse 70% 50% at 88% 85%,
-      rgba(255, 187, 64, 0.09) 0%,
-      rgba(222, 239, 228, 0.28) 45%,
-      transparent 75%
-    ),
-    linear-gradient(180deg, #F2F8FC 0%, #F7FBFE 48%, #FFFFFF 100%);
+  background-color: #FFFFFF;
 }
 
-/* Serene sky-meadow-sunlight mist band for bright calm sections */
+/* Subtle pure-white organic noise + fine micro-mesh overlay on About Us background hands */
+.hands-white-noise-mesh {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='wn'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' seed='19' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  1.9 0 0 0 -0.62'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23wn)'/%3E%3C/svg%3E"),
+    radial-gradient(circle, rgba(255, 255, 255, 0.72) 0.7px, transparent 0.85px),
+    repeating-linear-gradient(
+      45deg,
+      rgba(255, 255, 255, 0.28) 0px,
+      rgba(255, 255, 255, 0.28) 0.75px,
+      transparent 0.75px,
+      transparent 5.5px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      rgba(255, 255, 255, 0.22) 0px,
+      rgba(255, 255, 255, 0.22) 0.75px,
+      transparent 0.75px,
+      transparent 5.5px
+    );
+  background-repeat: repeat;
+  background-size: 180px 180px, 5px 5px, 11px 11px, 11px 11px;
+  opacity: 0.42;
+}
+
+/* Pure white surface for calm CTA arrival */
 .sage-mist-band {
-  background-color: #E8F3FA;
-  background-image:
-    radial-gradient(
-      ellipse 68% 58% at 86% 30%,
-      rgba(222, 239, 228, 0.85) 0%,
-      rgba(250, 251, 247, 0.45) 55%,
-      transparent 82%
-    ),
-    radial-gradient(
-      ellipse 64% 52% at 14% 90%,
-      rgba(255, 196, 54, 0.24) 0%,
-      transparent 72%
-    ),
-    radial-gradient(
-      ellipse 62% 52% at 86% 92%,
-      rgba(19, 81, 38, 0.14) 0%,
-      transparent 74%
-    ),
-    linear-gradient(180deg, #E8F3FA 0%, #F7FBFE 46%, #F2F8F3 100%);
+  background-color: #FFFFFF;
 }
 
-/* Crisp light architectural grid canvas for modular card showcases */
+/* Crisp white architectural grid canvas */
 .architectural-grid-surface {
-  background-color: #FAFBF7;
+  background-color: #FFFFFF;
   background-image:
-    linear-gradient(to right, rgba(21, 41, 58, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(21, 41, 58, 0.045) 1px, transparent 1px);
+    linear-gradient(to right, rgba(24, 26, 27, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(24, 26, 27, 0.045) 1px, transparent 1px);
   background-size: 72px 72px;
 }
 
@@ -262,31 +267,21 @@
   min-height: calc(100dvh + var(--navbar-height, 80px));
 }
 
-/* Whisper-light 35mm film grain + localized dark shade behind hero typography */
-.hero-documentary-grain {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)'/%3E%3C/svg%3E");
-  background-repeat: repeat;
-  background-size: 180px 180px;
-  mix-blend-mode: soft-light;
-  opacity: 0.065;
-  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 18% 86%, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.4) 55%, rgba(0, 0, 0, 0.2) 100%);
-  mask-image: radial-gradient(ellipse 80% 70% at 18% 86%, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.4) 55%, rgba(0, 0, 0, 0.2) 100%);
-}
-
+/* Flat localized dark scrim behind hero typography for crisp readability */
 .hero-portra-scrim {
   background:
     radial-gradient(
       ellipse 66% 60% at 16% 88%,
-      rgba(6, 10, 8, 0.90) 0%,
-      rgba(6, 10, 8, 0.72) 38%,
-      rgba(6, 10, 8, 0.36) 62%,
-      rgba(6, 10, 8, 0.08) 82%,
+      rgba(24, 26, 27, 0.88) 0%,
+      rgba(24, 26, 27, 0.70) 38%,
+      rgba(24, 26, 27, 0.36) 62%,
+      rgba(24, 26, 27, 0.08) 82%,
       transparent 100%
     ),
     linear-gradient(
       to top,
-      rgba(6, 10, 8, 0.78) 0%,
-      rgba(6, 10, 8, 0.30) 18%,
+      rgba(24, 26, 27, 0.78) 0%,
+      rgba(24, 26, 27, 0.30) 18%,
       transparent 34%
     );
 }
@@ -295,71 +290,78 @@
   .hero-portra-scrim {
     background: linear-gradient(
       to top,
-      rgba(6, 10, 8, 0.90) 0%,
-      rgba(6, 10, 8, 0.68) 28%,
-      rgba(6, 10, 8, 0.28) 46%,
+      rgba(24, 26, 27, 0.90) 0%,
+      rgba(24, 26, 27, 0.68) 28%,
+      rgba(24, 26, 27, 0.28) 46%,
       transparent 62%
     );
   }
 }
 
-
-/* Light blue sky gradient on top transitioning into pale horizon mist & rolling green hills */
+/* Pure white upper sky surface transitioning into flat vector hills */
 .horizon-gradient-surface {
-  background-color: #FAFBF7;
-  background-image:
-    radial-gradient(
-      ellipse 78% 24% at 50% 4%,
-      rgba(255, 255, 255, 0.36) 0%,
-      rgba(227, 242, 251, 0.20) 55%,
-      transparent 100%
-    ),
-    radial-gradient(
-      ellipse 60% 22% at 18% 7%,
-      rgba(186, 222, 244, 0.48) 0%,
-      transparent 78%
-    ),
-    radial-gradient(
-      ellipse 60% 24% at 84% 8%,
-      rgba(176, 216, 240, 0.45) 0%,
-      transparent 80%
-    ),
-    radial-gradient(
-      ellipse 68% 36% at 24% 52%,
-      rgba(254, 248, 223, 0.45) 0%,
-      transparent 76%
-    ),
-    linear-gradient(
-      180deg,
-      #C7E3F5 0%,
-      #D9EEF9 9%,
-      #EAF4FB 19%,
-      #F2F7F9 30%,
-      #FAFBF7 52%,
-      #DEEFE4 100%
-    );
+  background-color: #FFFFFF;
 }
 
-/* Tactile fine-art stipple grain overlay — faint in upper mist, rich across the lower hills */
-.horizon-stipple-grain {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='1.7' intercept='-0.35'/%3E%3CfeFuncG type='linear' slope='1.7' intercept='-0.35'/%3E%3CfeFuncB type='linear' slope='1.7' intercept='-0.35'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='0.52'/%3E%3C/svg%3E");
-  background-repeat: repeat;
-  background-size: 220px 220px;
-  mix-blend-mode: overlay;
-  -webkit-mask-image: linear-gradient(
-    to bottom,
-    rgba(0, 0, 0, 0.28) 0%,
-    rgba(0, 0, 0, 0.45) 38%,
-    rgba(0, 0, 0, 0.92) 64%,
-    rgba(0, 0, 0, 1) 100%
-  );
-  mask-image: linear-gradient(
-    to bottom,
-    rgba(0, 0, 0, 0.28) 0%,
-    rgba(0, 0, 0, 0.45) 38%,
-    rgba(0, 0, 0, 0.92) 64%,
-    rgba(0, 0, 0, 1) 100%
-  );
+/* Synchronized Services dusk transition state tokens (zero JS per-frame recalculation) */
+[data-dusk-section] {
+  --dusk-heading-color: #181A1B;
+  --dusk-subtitle-color: #555555;
+  --dusk-ctrl-hover-fg: #135126;
+  --dusk-card-border: #D0CDD3;
+  --dusk-card-icon-fg: #DEEFE4;
+  --dusk-card-pfp-bg: #135126;
+  --dusk-card-pfp-border: #141617;
+  --dusk-card-pfp-icon: #FFFFFF;
+  --dusk-card-title: #FFFFFF;
+  --dusk-card-tagline: rgba(208, 205, 211, 0.9);
+  --dusk-card-item: rgba(245, 247, 245, 0.95);
+  --dusk-card-marker: #A1B9A8;
+  --dusk-card-marker-hover: #FFBB40;
+  --dusk-card-row-hover: rgba(255, 255, 255, 0.045);
+  --dusk-card-divider: rgba(255, 255, 255, 0.085);
+  --dusk-card-footer-border: rgba(255, 255, 255, 0.1);
+  --dusk-card-footer-bg: rgba(255, 255, 255, 0.035);
+  --dusk-card-footer-hover-bg: rgba(255, 255, 255, 0.07);
+  --dusk-card-footer-hover-fg: #FFBB40;
+  --dusk-card-action: #FFFFFF;
+  --dusk-card-arrow: #FFBB40;
+  --dusk-card-arrow-hover: #FFBB40;
+  --dusk-composer-box-bg: #FFFFFF;
+  --dusk-composer-box-border: #D0CDD3;
+  --dusk-composer-text: #181A1B;
+  --dusk-composer-muted: #555555;
+  --dusk-composer-caret: #181A1B;
+}
+
+[data-dusk-section][data-dusk-active="true"] {
+  --dusk-heading-color: #FFFFFF;
+  --dusk-subtitle-color: #D0CDD3;
+  --dusk-ctrl-hover-fg: #FFBB40;
+  --dusk-card-border: rgba(255, 255, 255, 0.25);
+  --dusk-card-icon-fg: #135126;
+  --dusk-card-pfp-bg: #181A1B;
+  --dusk-card-pfp-border: #FFFFFF;
+  --dusk-card-pfp-icon: #FFFFFF;
+  --dusk-card-title: #FFFFFF;
+  --dusk-card-tagline: rgba(255, 255, 255, 0.9);
+  --dusk-card-item: rgba(24, 26, 27, 0.94);
+  --dusk-card-marker: #135126;
+  --dusk-card-marker-hover: #135126;
+  --dusk-card-row-hover: rgba(19, 81, 38, 0.045);
+  --dusk-card-divider: rgba(24, 26, 27, 0.085);
+  --dusk-card-footer-border: rgba(24, 26, 27, 0.1);
+  --dusk-card-footer-bg: #F4F7F5;
+  --dusk-card-footer-hover-bg: #EEF5F0;
+  --dusk-card-footer-hover-fg: #181A1B;
+  --dusk-card-action: #135126;
+  --dusk-card-arrow: #135126;
+  --dusk-card-arrow-hover: #181A1B;
+  --dusk-composer-box-bg: #1E2022;
+  --dusk-composer-box-border: rgba(255, 255, 255, 0.18);
+  --dusk-composer-text: #FFFFFF;
+  --dusk-composer-muted: #D0CDD3;
+  --dusk-composer-caret: #FFFFFF;
 }
 
 @media (prefers-reduced-motion: reduce) {

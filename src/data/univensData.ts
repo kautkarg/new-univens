@@ -208,3 +208,136 @@ export const FAQS: FaqItem[] = [
       "Tell us what you are working on, what you need to achieve or where you need support. We will understand the requirement and discuss a practical approach, including the scope, capabilities and next steps.",
   },
 ];
+
+export interface PossibilityInquiry {
+  id: string;
+  strength: string;
+  contextLabel: string;
+  inquiry: string;
+}
+
+export const POSSIBILITY_INQUIRIES: PossibilityInquiry[] = [
+  {
+    id: "systems-integration",
+    strength: "Systems",
+    contextLabel: "Workflow Automation · System Integration",
+    inquiry:
+      "Our sales, operations, and finance data sit in disconnected tools—we need an automated workflow and reporting system without building a full internal IT team.",
+  },
+  {
+    id: "product-engineering",
+    strength: "Products",
+    contextLabel: "Product Development · Web & Mobile Apps",
+    inquiry:
+      "We have a validated B2B portal concept and need an accountable engineering team in India to architect, build, and ship the production application.",
+  },
+  {
+    id: "india-expansion",
+    strength: "Expansion",
+    contextLabel: "Market Access · Technology & Distribution Partnerships",
+    inquiry:
+      "We are exploring India for market entry and need vetted technology partners, distribution channels, and local execution support.",
+  },
+  {
+    id: "direction-roadmap",
+    strength: "Direction",
+    contextLabel: "Execution Planning · Opportunity Assessment",
+    inquiry:
+      "We have clear commercial goals for the next two quarters, and want help scoping the technical roadmap and assembling the right specialists.",
+  },
+  {
+    id: "acquisition-demand",
+    strength: "Acquisition",
+    contextLabel: "Lead Generation · Performance & Content",
+    inquiry:
+      "Our product has strong client retention—now we need a structured acquisition engine to reach decision-makers and build consistent pipeline.",
+  },
+  {
+    id: "digital-presence",
+    strength: "Presence",
+    contextLabel: "Digital Presence · UX/UI & Platform Rebuild",
+    inquiry:
+      "Our company has outgrown its existing website and needs a cohesive brand, UX/UI, and SEO foundation built for enterprise buyers.",
+  },
+];
+
+export interface CaseStudyItem {
+  id: string;
+  client: string;
+  subtitle?: string;
+  engagement: string;
+  status: string;
+  heroImage: string;
+  heroAlt: string;
+  heroPositionClass?: string;
+  logoVariant: "zesh" | "spruce";
+  calloutVariant: "warm-amber" | "botanical-mist";
+  challenge: string;
+  role: string;
+  workDeliveredLeft: string[];
+  workDeliveredRight: string[];
+  summaryQuote: string;
+  strength: string;
+}
+
+export const CASE_STUDIES: CaseStudyItem[] = [
+  {
+    id: "spruce-lifeskills",
+    client: "Spruce Lifeskills",
+    engagement: "MoM Engagement + Revenue Sharing",
+    status: "Ongoing | 3 years",
+    heroImage: "/assets/hero/horizontal/08-hyderabad-workspace.jpg",
+    heroAlt:
+      "Educators and operations team collaborating around laptops inside a contemporary Indian learning studio",
+    heroPositionClass: "object-[50%_28%]",
+    logoVariant: "spruce",
+    calloutVariant: "botanical-mist",
+    challenge:
+      "Spruce Lifeskills was operating through decentralized and largely manual processes across learning delivery, student management, administration, and institutional relationships.",
+    role: "Univens works with Spruce as a long-term technology and strategic execution partner, helping centralise its operations and strengthen the infrastructure supporting its growth.",
+    workDeliveredLeft: [
+      "Learning Management System",
+      "CRM integration",
+      "Centralised ops",
+    ],
+    workDeliveredRight: [
+      "IT infrastructure",
+      "HR & recruitment",
+      "Partnership management",
+    ],
+    summaryQuote:
+      "From technology infrastructure to recruitment and partnerships, the engagement extends beyond a single service because the business objective requires more than a single service.",
+    strength: "Systems",
+  },
+  {
+    id: "zesh-agency",
+    client: "Zesh Agency",
+    subtitle: "Agency · Pune, IN · www.zeshagency.com",
+    engagement: "MoM Engagement",
+    status: "Ongoing | 3 years",
+    heroImage: "/assets/hero/horizontal/03-startup-collaboration.jpg",
+    heroAlt:
+      "Creative and technical team collaborating in a modern studio around a glass strategy wall",
+    heroPositionClass: "object-center",
+    logoVariant: "zesh",
+    calloutVariant: "warm-amber",
+    challenge:
+      "Zesh Agency works across creative, advertising, and digital marketing. Its client engagements often require dependable technical execution alongside strategy and creative work.",
+    role: "Univens works as Zesh Agency's IT and technical execution partner, supporting the delivery of technology requirements for its clients.",
+    workDeliveredLeft: [
+      "Landing pages",
+      "E-commerce platforms",
+      "Ongoing web development",
+    ],
+    workDeliveredRight: [
+      "SEO-focused website development",
+      "Technical consulting",
+      "Partnership management",
+    ],
+    summaryQuote:
+      "Zesh focuses on its client relationships, strategy, and creative capabilities. Univens provides the technical execution required to deliver them.",
+    strength: "Products",
+  },
+];
+
+
