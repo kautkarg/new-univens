@@ -68,6 +68,7 @@
     font-family: var(--font-sans);
     background-color: var(--background);
     color: var(--foreground);
+    overflow-x: clip;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -99,6 +100,16 @@
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-display);
     text-wrap: balance;
+  }
+
+  ::selection {
+    background-color: #E5F4EA;
+    color: #135126;
+  }
+
+  ::-moz-selection {
+    background-color: #E5F4EA;
+    color: #135126;
   }
 }
 
@@ -261,10 +272,11 @@
   max-height: 100dvh;
 }
 
-/* Non-hero sections include the live navbar height so visible height adapts when navbar size changes */
+/* Full-viewport sections include live navbar clearance inside 100dvh so content stays completely visible */
 .section-viewport {
-  min-height: calc(100vh + var(--navbar-height, 80px));
-  min-height: calc(100dvh + var(--navbar-height, 80px));
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding-top: var(--navbar-height, 72px);
 }
 
 /* Flat localized dark scrim behind hero typography for crisp readability */

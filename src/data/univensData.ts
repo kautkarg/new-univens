@@ -1,3 +1,10 @@
+import pfpAbhishekThakur from "../assets/images/pfp_abhishek_thakur_1797163702105.jpg";
+import pfpDhirajBobade from "../assets/images/pfp_dhiraj_bobade_1797163701258.jpg";
+import pfpHarshMundhada from "../assets/images/pfp_harsh_mundhada_1797163702196.jpg";
+import pfpShahanaShaikh from "../assets/images/pfp_shahana_shaikh_1797163700753.jpg";
+import pfpSharadHalmare from "../assets/images/pfp_sharad_halmare_1797163701358.jpg";
+import pfpSoujanya from "../assets/images/pfp_soujanya_1797163702137.jpg";
+
 export type HomeSection =
   | "home"
   | "about"
@@ -17,33 +24,11 @@ export interface HeroCoverSlide {
 
 export const DESKTOP_HERO_SLIDES: HeroCoverSlide[] = [
   {
-    id: "green-corridor-highway",
-    caption: "Infrastructure Corridors, Energy & Sustainable Growth",
-    src: "/assets/hero/horizontal/00-green-trees-road-poster.jpg",
-    videoSrc: "/assets/hero/horizontal/00-green-trees-road.mp4",
-    alt: "Aerial drone footage of vehicles moving along a highway corridor bordered by dense green trees toward a bridge and power infrastructure",
-    positionClass: "object-center",
-  },
-  {
     id: "product-design-studio",
     caption: "Product Design, Engineering & Creative Studios",
     src: "/assets/aistudio/image_5f29cd81.png",
     alt: "Product designer working with a stylus tablet and laptop in a collaborative studio alongside an architectural drafter",
     positionClass: "object-[50%_22%]",
-  },
-  {
-    id: "laboratory-systems",
-    caption: "Technical Diagnostics & Automated Laboratory Operations",
-    src: "/assets/hero/horizontal/07-lab-engineering.jpg",
-    alt: "Indian technician operating an automated diagnostic laboratory analyzer workstation",
-    positionClass: "object-[50%_26%]",
-  },
-  {
-    id: "renewable-energy",
-    caption: "Utility-Scale Renewable & Clean Energy",
-    src: "/assets/hero/horizontal/06-renewable-energy.jpg",
-    alt: "Expansive solar photovoltaic arrays and wind turbines at sunrise reflecting clean energy infrastructure scale",
-    positionClass: "object-center",
   },
   {
     id: "hyderabad-innovation-hub",
@@ -340,4 +325,111 @@ export const CASE_STUDIES: CaseStudyItem[] = [
   },
 ];
 
+export interface TestimonialItem {
+  id: string;
+  quote: string;
+  author: string;
+  role: string;
+  organization: string;
+  location: string;
+  capability: string;
+  engagementMeta: string;
+  outcomeLabel: string;
+  outcomeValue: string;
+  initials: string;
+  avatarSrc: string;
+}
+
+export const TESTIMONIALS: TestimonialItem[] = [
+  {
+    id: "spruce-testimonial",
+    quote:
+      "Univens replaced our fragmented spreadsheets with a centralized learning and operations platform—and three years on, they still manage every upgrade reliably.",
+    author: "Sharad Halmare",
+    role: "Director",
+    organization: "Spruce Lifeskills & Spruce Academia",
+    location: "India",
+    capability: "Systems",
+    engagementMeta: "Ongoing 3-Year Partnership",
+    outcomeLabel: "Operational Impact",
+    outcomeValue: "Centralized LMS, CRM & institutional workflows",
+    initials: "SH",
+    avatarSrc: pfpSharadHalmare,
+  },
+  {
+    id: "zesh-testimonial",
+    quote:
+      "Partnering with Univens gave Zesh Agency and Zesh Carbon a dependable engineering team that delivers production-ready builds across concurrent client launches without delays.",
+    author: "Shahana Shaikh",
+    role: "Founder",
+    organization: "Zesh Agency & Zesh Carbon",
+    location: "Pune, India",
+    capability: "Products",
+    engagementMeta: "Ongoing 3-Year Retainer",
+    outcomeLabel: "Delivery Impact",
+    outcomeValue: "Reliable technical execution across multi-brand launches",
+    initials: "SS",
+    avatarSrc: pfpShahanaShaikh,
+  },
+  {
+    id: "infound-testimonial",
+    quote:
+      "Univens structured our core product requirements first, brought in the right specialists, and shipped a fast, scalable digital foundation built around how we operate.",
+    author: "Abhishek Thakur",
+    role: "Founder",
+    organization: "Infound",
+    location: "India",
+    capability: "Presence",
+    engagementMeta: "Digital Platform Execution",
+    outcomeLabel: "Platform Impact",
+    outcomeValue: "Structured architecture & launch-ready web foundation",
+    initials: "AT",
+    avatarSrc: pfpAbhishekThakur,
+  },
+  {
+    id: "okpharma-testimonial",
+    quote:
+      "They mapped our pharmaceutical distribution bottlenecks and put practical workflow automation in place that our operations team relies on every single day.",
+    author: "Harsh Mundhada",
+    role: "Director",
+    organization: "OkPharma",
+    location: "India",
+    capability: "Systems",
+    engagementMeta: "Workflow & Process Automation",
+    outcomeLabel: "Efficiency Impact",
+    outcomeValue: "Streamlined order tracking & operational reporting",
+    initials: "HM",
+    avatarSrc: pfpHarshMundhada,
+  },
+  {
+    id: "bookstaken-testimonial",
+    quote:
+      "Univens took clear technical ownership of our storefront performance and fulfillment workflows, giving Bookstaken a reliable commerce platform built for daily reader traffic.",
+    author: "Dhiraj Bobade",
+    role: "Co-founder",
+    organization: "Bookstaken",
+    location: "India",
+    capability: "Products",
+    engagementMeta: "Commerce & Web Engineering",
+    outcomeLabel: "Product Impact",
+    outcomeValue: "Faster storefront experience & fulfillment reliability",
+    initials: "DB",
+    avatarSrc: pfpDhirajBobade,
+  },
+  {
+    id: "cycle-sync-testimonial",
+    quote:
+      "Univens helped sharpen our product priorities, guided the technical roadmap, and brought together the exact capabilities we needed to bring Cycle Sync to market.",
+    author: "Soujanya",
+    role: "Founder",
+    organization: "Cycle Sync",
+    location: "India",
+    capability: "Direction",
+    engagementMeta: "Product Strategy & Launch",
+    outcomeLabel: "Launch Impact",
+    outcomeValue: "Aligned roadmap from concept to market release",
+    initials: "S",
+    avatarSrc: pfpSoujanya,
+  },
+];
 

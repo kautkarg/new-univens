@@ -161,178 +161,126 @@ export const PossibilitiesComposer: React.FC<PossibilitiesComposerProps> = ({
 
   return (
     <div ref={containerRef} className="w-full text-left">
-      {/* Flat Plain Prompt Composer */}
+      {/* Crisp Floating Prompt Card Inspired by Calm Conversational Reference */}
       <div
-        style={{
-          backgroundColor: "var(--dusk-composer-box-bg, #FFFFFF)",
-          borderColor: isFocused
-            ? "var(--dusk-composer-text, #181A1B)"
-            : "var(--dusk-composer-box-border, #D0CDD3)",
-        }}
-        className="relative overflow-hidden rounded-[4px] border px-4 pt-3.5 pb-3 transition-colors duration-200 sm:px-5 sm:pt-4 sm:pb-3.5"
+        className={cn(
+          "relative overflow-hidden rounded-[4px] border bg-[#F7F8F6] px-4 pt-4 pb-3.5 shadow-[0_20px_54px_-20px_rgba(8,22,13,0.45)] transition-colors duration-200 sm:px-6 sm:pt-5 sm:pb-4",
+          isFocused ? "border-white" : "border-white/80"
+        )}
       >
-
-          {/* Subtle Slow-Blinking Header Label */}
-          <div className="relative z-10 flex items-center pb-1.5">
-            <motion.span
-              animate={
-                shouldReduceMotion
-                  ? { opacity: 0.72 }
-                  : { opacity: [0.34, 0.92, 0.34] }
-              }
-              transition={{
-                duration: 3.2,
-                repeat: Infinity,
-                ease: "easeInOut",
-              }}
-              style={{
-                color: "var(--dusk-composer-muted, #555555)",
-              }}
-              className="font-sans text-xs font-medium tracking-[0.015em] transition-colors duration-[620ms] ease-in"
+        {/* Spacious Prompt Input Area */}
+        <div className="relative z-10 min-h-[78px] sm:min-h-[92px]">
+          {showSeededOverlay && (
+            <div
+              aria-hidden="true"
+              className={cn(
+                "pointer-events-none absolute inset-0 select-none font-sans text-[14.5px] font-normal leading-[1.6] text-[#555555] transition-opacity duration-300 sm:text-[15.5px]",
+                phase === "fading" ? "opacity-0" : "opacity-90"
+              )}
             >
-              Thinking
-            </motion.span>
-          </div>
-
-          {/* Spacious Input Area (Suggested Text Stays Visible on Click) */}
-          <div className="relative z-10 min-h-[82px] sm:min-h-[90px]">
-            {showSeededOverlay && (
-              <div
-                aria-hidden="true"
-                style={{
-                  color: "var(--dusk-composer-text, #181A1B)",
-                }}
-                className={cn(
-                  "pointer-events-none absolute inset-0 select-none font-sans text-sm font-light leading-[1.6] transition-[opacity,color] duration-[620ms] ease-in sm:text-[15px]",
-                  phase === "fading"
-                    ? "opacity-0"
-                    : isFocused
-                      ? "opacity-55"
-                      : "opacity-90"
-                )}
-              >
-                <span>{visibleTypedText}</span>
-                {!isFocused && (
-                  <motion.span
-                    aria-hidden="true"
-                    animate={
-                      shouldReduceMotion ? undefined : { opacity: [1, 1, 0, 0] }
-                    }
-                    transition={{
-                      duration: 1.05,
-                      repeat: Infinity,
-                      times: [0, 0.48, 0.52, 1],
-                    }}
-                    style={{
-                      backgroundColor: "var(--dusk-composer-caret, #181A1B)",
-                    }}
-                    className="ml-0.5 inline-block h-[1.12em] w-[1.5px] translate-y-[0.18em] align-baseline"
-                  />
-                )}
-              </div>
-            )}
-
-            <textarea
-              ref={textareaRef}
-              value={userInput}
-              onChange={(e) => setUserInput(e.target.value)}
-              onFocus={handleFocusTextarea}
-              onBlur={() => {
-                setIsFocused(false);
-                if (userInput.trim().length === 0) {
-                  setUserInput("");
-                }
-              }}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && !e.shiftKey) {
-                  e.preventDefault();
-                  handleSubmit();
-                } else if (e.key === "Escape") {
-                  textareaRef.current?.blur();
-                }
-              }}
-              aria-label="Describe what you want to explore with Univens"
-              placeholder={
-                isFocused
-                  ? "Describe what you want to build, fix, or scale..."
-                  : ""
-              }
-              rows={3}
-              style={{
-                color: "var(--dusk-composer-text, #181A1B)",
-              }}
-              className="relative z-10 min-h-[82px] w-full resize-none bg-transparent font-sans text-sm font-light leading-[1.6] placeholder:text-[var(--dusk-composer-muted,#555555)] placeholder:opacity-60 transition-colors duration-[620ms] ease-in focus:outline-none sm:min-h-[90px] sm:text-[15px]"
-            />
-          </div>
-
-          {/* Attached Files List (shown only when user includes files) */}
-          {attachedFiles.length > 0 && (
-            <div className="relative z-10 mt-2 flex flex-wrap items-center gap-1.5">
-              {attachedFiles.map((file, idx) => (
-                <span
-                  key={`${file.name}-${file.size}-${idx}`}
-                  style={{
-                    backgroundColor: "var(--dusk-composer-box-bg, #F4F7F5)",
-                    borderColor: "var(--dusk-composer-box-border, #D0CDD3)",
-                    color: "var(--dusk-composer-text, #181A1B)",
+              <span>{visibleTypedText}</span>
+              {!isFocused && (
+                <motion.span
+                  aria-hidden="true"
+                  animate={
+                    shouldReduceMotion ? undefined : { opacity: [1, 1, 0, 0] }
+                  }
+                  transition={{
+                    duration: 1.05,
+                    repeat: Infinity,
+                    times: [0, 0.48, 0.52, 1],
                   }}
-                  className="inline-flex max-w-[220px] items-center gap-1.5 rounded-[2px] border px-2 py-1 font-sans text-[11px] font-normal"
-                >
-                  <Paperclip className="h-3 w-3 shrink-0 opacity-65" />
-                  <span className="truncate">{file.name}</span>
-                  <button
-                    type="button"
-                    onClick={() => handleRemoveFile(idx)}
-                    aria-label={`Remove ${file.name}`}
-                    className="ml-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-[2px] opacity-60 transition-opacity hover:opacity-100 cursor-pointer"
-                  >
-                    <X className="h-3 w-3" />
-                  </button>
-                </span>
-              ))}
+                  className="ml-0.5 inline-block h-[1.12em] w-[1.5px] translate-y-[0.18em] bg-[#135126] align-baseline"
+                />
+              )}
             </div>
           )}
 
-          {/* Hidden File Input */}
-          <input
-            ref={fileInputRef}
-            type="file"
-            multiple
-            accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.csv,.txt,.md,.png,.jpg,.jpeg,.webp"
-            onChange={handleFileChange}
-            className="hidden"
-            tabIndex={-1}
+          <textarea
+            ref={textareaRef}
+            value={userInput}
+            onChange={(e) => setUserInput(e.target.value)}
+            onFocus={handleFocusTextarea}
+            onBlur={() => {
+              setIsFocused(false);
+              if (userInput.trim().length === 0) {
+                setUserInput("");
+              }
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                handleSubmit();
+              } else if (e.key === "Escape") {
+                textareaRef.current?.blur();
+              }
+            }}
+            aria-label="Describe what you want to explore with Univens"
+            placeholder={
+              isFocused
+                ? "Tell us what you need to build, fix, or scale..."
+                : ""
+            }
+            rows={3}
+            className="relative z-10 min-h-[78px] w-full resize-none bg-transparent font-sans text-[14.5px] font-normal leading-[1.6] text-[#181A1B] placeholder:text-[#555555]/70 focus:outline-none sm:min-h-[92px] sm:text-[15.5px]"
           />
+        </div>
 
-          {/* Bottom Toolbar: Bare Icon-Only Attach & Generate (left) + Submit ↑ (right) */}
-          <div className="relative z-10 mt-2 flex items-center justify-between">
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                aria-label="Include files"
-                title="Include files"
-                style={{
-                  color: "var(--dusk-composer-muted, #555555)",
-                }}
-                className="inline-flex h-8 w-8 items-center justify-center bg-transparent opacity-80 transition-[opacity,color] duration-[620ms] ease-in hover:opacity-100 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current/40"
+        {/* Attached Files List (shown only when user attaches files) */}
+        {attachedFiles.length > 0 && (
+          <div className="relative z-10 mt-2 mb-1 flex flex-wrap items-center gap-1.5">
+            {attachedFiles.map((file, idx) => (
+              <span
+                key={`${file.name}-${file.size}-${idx}`}
+                className="inline-flex max-w-[220px] items-center gap-1.5 rounded-[2px] border border-[#D0CDD3] bg-white px-2.5 py-1 font-sans text-[11.5px] font-normal text-[#181A1B]"
               >
-                <Paperclip className="h-4 w-4" strokeWidth={1.75} />
-              </button>
+                <Paperclip className="h-3 w-3 shrink-0 text-[#135126]" />
+                <span className="truncate">{file.name}</span>
+                <button
+                  type="button"
+                  onClick={() => handleRemoveFile(idx)}
+                  aria-label={`Remove ${file.name}`}
+                  className="ml-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-[2px] text-[#555555] transition-colors hover:text-[#181A1B] cursor-pointer"
+                >
+                  <X className="h-3 w-3" />
+                </button>
+              </span>
+            ))}
+          </div>
+        )}
 
-              <button
-                type="button"
-                onClick={handleGenerate}
-                aria-label="Generate another example"
-                title="Generate another example"
-                style={{
-                  color: "var(--dusk-composer-muted, #555555)",
-                }}
-                className="inline-flex h-8 w-8 items-center justify-center bg-transparent opacity-80 transition-[opacity,color] duration-[620ms] ease-in hover:opacity-100 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current/40"
-              >
-                <Sparkles className="h-4 w-4" strokeWidth={1.75} />
-              </button>
-            </div>
+        {/* Hidden File Input */}
+        <input
+          ref={fileInputRef}
+          type="file"
+          multiple
+          accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.csv,.txt,.md,.png,.jpg,.jpeg,.webp"
+          onChange={handleFileChange}
+          className="hidden"
+          tabIndex={-1}
+        />
+
+        {/* Bottom Toolbar: Outlined Attach Brief (left) + Example & Submit Controls (right) */}
+        <div className="relative z-10 mt-3 flex items-center justify-between gap-3">
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            className="inline-flex h-9 items-center gap-2 rounded-[2px] border border-[#D0CDD3] bg-white px-3.5 font-sans text-[13px] font-medium text-[#181A1B] whitespace-nowrap transition-colors duration-150 hover:border-[#135126] hover:text-[#135126] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#135126]"
+          >
+            <Paperclip className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
+            <span>Attach Brief</span>
+          </button>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleGenerate}
+              aria-label="Try another example"
+              title="Try another example"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-[2px] border border-[#D0CDD3] bg-white text-[#555555] transition-colors duration-150 hover:border-[#135126] hover:text-[#135126] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#135126]"
+            >
+              <Sparkles className="h-4 w-4" strokeWidth={1.75} />
+            </button>
 
             <button
               type="button"
@@ -342,15 +290,18 @@ export const PossibilitiesComposer: React.FC<PossibilitiesComposerProps> = ({
                   ? "Explore your requirement with Univens"
                   : `Explore this ${activeScenario.strength} possibility with Univens`
               }
-              style={{
-                color: "var(--dusk-composer-text, #181A1B)",
-              }}
-              className="inline-flex h-8 w-8 items-center justify-center bg-transparent opacity-85 transition-[opacity,transform,color] duration-[620ms] ease-in hover:opacity-100 active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current/40"
+              className={cn(
+                "inline-flex h-9 w-9 items-center justify-center rounded-[2px] text-white transition-colors duration-150 active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#135126] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F7F8F6]",
+                hasCustomInput
+                  ? "bg-[#135126] hover:bg-[#427451]"
+                  : "bg-[#636B65] hover:bg-[#135126]"
+              )}
             >
               <ArrowUp className="h-4 w-4" strokeWidth={2} />
             </button>
           </div>
         </div>
       </div>
+    </div>
   );
 };

@@ -27,7 +27,10 @@ export const RegisterCtaSection: React.FC = () => {
   }, []);
 
   return (
-    <section id="contact" className="relative bg-white pt-6 pb-14 sm:pt-8 sm:pb-16 lg:pt-10 lg:pb-20">
+    <section
+      id="contact"
+      className="relative flex min-h-[100dvh] flex-col justify-center overflow-x-clip bg-white pt-[calc(var(--navbar-height,56px)+1.5rem)] pb-6 sm:pt-[calc(var(--navbar-height,72px)+2rem)] sm:pb-8"
+    >
       {/* Seamless lower horizon uniting the floating CTA banner directly into the #181A1B Footer */}
       <div
         aria-hidden="true"
@@ -42,7 +45,7 @@ export const RegisterCtaSection: React.FC = () => {
         className="relative z-10 mx-auto w-full max-w-[1920px] px-4 sm:px-8 lg:px-12"
       >
         {/* Flat Solid Architectural CTA Card (Univens Palette) */}
-        <div className="relative mx-auto w-full max-w-5xl overflow-hidden rounded-[4px] border border-white/25 bg-[#135126] px-5 py-12 text-center sm:px-12 sm:py-16 lg:px-16 lg:py-20">
+        <div className="relative w-full overflow-hidden rounded-[4px] border border-white/25 bg-[#135126] px-5 py-12 text-center sm:px-12 sm:py-16 lg:px-16 lg:py-20">
 
           {/* Foreground: Reference CTA Resting Banner -> Inline 1-Step Form */}
           <div className="relative z-10 mx-auto w-full">

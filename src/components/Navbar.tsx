@@ -4,15 +4,17 @@ import {
   ArrowUpRight,
   ChevronDown,
   ChevronRight,
+  Compass,
   X,
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import {
   CORE_STRENGTHS,
-  DESKTOP_HERO_SLIDES,
   HomeSection,
 } from "../data/univensData";
 import { cn } from "../lib/utils";
+import { SERVICE_ICONS, STRENGTH_ICONS } from "../lib/strengthIcons";
+import { ReferenceGlobeBackdrop } from "./ReferenceGlobeBackdrop";
 import { UnivensLogo } from "./UnivensLogo";
 import {
   Sheet,
@@ -53,62 +55,7 @@ const MOBILE_NAV_ITEMS: {
   { label: "Contact", route: "contact" },
 ];
 
-interface CoverVideoLayerProps {
-  src: string;
-  poster: string;
-  positionClass: string;
-  isActive: boolean;
-  shouldLoop: boolean;
-  onVideoEnded: () => void;
-}
 
-const CoverVideoLayer: React.FC<CoverVideoLayerProps> = ({
-  src,
-  poster,
-  positionClass,
-  isActive,
-  shouldLoop,
-  onVideoEnded,
-}) => {
-  const videoRef = useRef<HTMLVideoElement | null>(null);
-
-  useEffect(() => {
-    const videoEl = videoRef.current;
-    if (!videoEl || !isActive) return;
-    try {
-      videoEl.currentTime = 0;
-    } catch {
-      // Ignore seek errors before metadata loads
-    }
-    const playPromise = videoEl.play();
-    if (playPromise && typeof playPromise.catch === "function") {
-      playPromise.catch(() => {});
-    }
-  }, [isActive]);
-
-  return (
-    <video
-      ref={videoRef}
-      src={src}
-      poster={poster}
-      autoPlay
-      muted
-      loop={shouldLoop}
-      playsInline
-      preload="metadata"
-      aria-hidden="true"
-      onEnded={() => {
-        if (isActive && !shouldLoop) {
-          onVideoEnded();
-        }
-      }}
-      className={cn(
-        "absolute inset-0 h-full w-full scale-105 object-cover",
-        positionClass
-      )}
-    />
-  );
-};
 
 type NavbarBackdropMode =
   | "hero"
@@ -313,7 +260,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [heroContrast, setHeroContrast] = useState<{
     leftIsDark: boolean;
     rightIsDark: boolean;
-  }>({ leftIsDark: true, rightIsDark: true });
+  }>({ leftIsDark: false, rightIsDark: false });
   const isServicesSection =
     backdropMode === "services-light" || backdropMode === "services-dark";
   const isDarkSectionSurface =
@@ -328,11 +275,6 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [previewStrengthId, setPreviewStrengthId] = useState<string>(
     activeOfferingId || CORE_STRENGTHS[0].id
   );
-  const [{ activeSlide: coverSlide, prevSlide: prevCoverSlide }, setCoverSlide] =
-    useState<{ activeSlide: number; prevSlide: number | null }>({
-      activeSlide: 0,
-      prevSlide: null,
-    });
 
   const [drawerDragY, setDrawerDragY] = useState(0);
   const [isDraggingDrawer, setIsDraggingDrawer] = useState(false);
@@ -344,8 +286,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   const rightZoneRef = useRef<HTMLDivElement>(null);
   const heroCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const heroZoneDarkRef = useRef<{ leftIsDark: boolean; rightIsDark: boolean }>({
-    leftIsDark: true,
-    rightIsDark: true,
+    leftIsDark: false,
+    rightIsDark: false,
   });
   const megaMenuRef = useRef<HTMLDivElement>(null);
   const mobileDrawerRef = useRef<HTMLDivElement>(null);
@@ -389,29 +331,18 @@ export const Navbar: React.FC<NavbarProps> = ({
     };
   }, []);
 
-  const advanceCoverSlide = React.useCallback(() => {
-    if (DESKTOP_HERO_SLIDES.length <= 1) return;
-    setCoverSlide((prev) => ({
-      activeSlide: (prev.activeSlide + 1) % DESKTOP_HERO_SLIDES.length,
-      prevSlide: prev.activeSlide,
-    }));
-  }, []);
-
-  useEffect(() => {
-    if (DESKTOP_HERO_SLIDES.length <= 1) return;
-    const currentCover = DESKTOP_HERO_SLIDES[coverSlide];
-    const timeoutMs = currentCover?.videoSrc ? 24000 : 7500;
-    const timer = window.setTimeout(advanceCoverSlide, timeoutMs);
-    return () => window.clearTimeout(timer);
-  }, [coverSlide, advanceCoverSlide]);
 
   useEffect(() => {
     const headerEl = headerRef.current;
     if (!headerEl) return;
 
+    let lastHeight = 0;
+    let rafId: number | null = null;
+
     const updateNavbarHeight = () => {
       const nextHeight = Math.round(headerEl.getBoundingClientRect().height);
-      if (nextHeight > 0) {
+      if (nextHeight > 0 && nextHeight !== lastHeight) {
+        lastHeight = nextHeight;
         document.documentElement.style.setProperty(
           "--navbar-height",
           `${nextHeight}px`
@@ -419,18 +350,27 @@ export const Navbar: React.FC<NavbarProps> = ({
       }
     };
 
+    const scheduleUpdate = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = null;
+        updateNavbarHeight();
+      });
+    };
+
     updateNavbarHeight();
 
     let resizeObserver: ResizeObserver | undefined;
     if (typeof ResizeObserver !== "undefined") {
-      resizeObserver = new ResizeObserver(updateNavbarHeight);
+      resizeObserver = new ResizeObserver(scheduleUpdate);
       resizeObserver.observe(headerEl);
     }
 
-    window.addEventListener("resize", updateNavbarHeight, { passive: true });
+    window.addEventListener("resize", scheduleUpdate, { passive: true });
     return () => {
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
       resizeObserver?.disconnect();
-      window.removeEventListener("resize", updateNavbarHeight);
+      window.removeEventListener("resize", scheduleUpdate);
     };
   }, []);
 
@@ -439,6 +379,26 @@ export const Navbar: React.FC<NavbarProps> = ({
     const headerEl = headerRef.current;
     const heroEl = document.querySelector<HTMLElement>("[data-hero-section]");
     if (!headerEl || !heroEl) return;
+
+    if (heroEl.dataset.heroSurface === "light") {
+      const prev = heroZoneDarkRef.current;
+      if (prev.leftIsDark || prev.rightIsDark) {
+        const next = { leftIsDark: false, rightIsDark: false };
+        heroZoneDarkRef.current = next;
+        setHeroContrast(next);
+      }
+      return;
+    }
+
+    if (heroEl.dataset.heroSurface === "dark") {
+      const prev = heroZoneDarkRef.current;
+      if (!prev.leftIsDark || !prev.rightIsDark) {
+        const next = { leftIsDark: true, rightIsDark: true };
+        heroZoneDarkRef.current = next;
+        setHeroContrast(next);
+      }
+      return;
+    }
 
     const headerRect = headerEl.getBoundingClientRect();
     if (headerRect.height <= 0) return;
@@ -530,9 +490,15 @@ export const Navbar: React.FC<NavbarProps> = ({
         if (!isBackgroundCarrier) continue;
 
         if (el.hasAttribute("data-hero-section")) {
-          r = 24;
-          g = 26;
-          b = 27;
+          if (el.getAttribute("data-hero-surface") === "light") {
+            r = 255;
+            g = 255;
+            b = 255;
+          } else {
+            r = 14;
+            g = 63;
+            b = 29;
+          }
           continue;
         }
 
@@ -946,7 +912,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     <>
       <header
         ref={headerRef}
-        className="fixed top-0 left-0 right-0 z-40 w-full bg-transparent"
+        className="fixed top-0 left-0 right-0 z-40 w-full overflow-x-clip bg-transparent"
       >
         {/* Services-only exact backdrop layers (mirrors #offerings white base + dusk radial glow & stipple grain) */}
         <div
@@ -1026,7 +992,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
             <nav
               aria-label="Primary Navigation"
-              className="hidden md:flex items-center gap-5 lg:gap-7"
+              className="hidden lg:flex items-center gap-7"
             >
               {NAV_LINKS.map((item) => {
                 if (item.route === "offerings") {
@@ -1091,7 +1057,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 onOpenBrief("brief");
               }}
               className={cn(
-                "hidden md:inline-flex h-9 lg:h-10 items-center justify-center rounded-[2px] px-4 text-[13.5px] lg:text-[14px] font-medium tracking-[-0.01em] whitespace-nowrap shrink-0 cursor-pointer active:scale-[0.99] transition-[background-color,color,transform] focus-visible:outline-none focus-visible:ring-2",
+                "hidden lg:inline-flex h-10 items-center justify-center rounded-[2px] px-4 text-[14px] font-medium tracking-[-0.01em] whitespace-nowrap shrink-0 cursor-pointer active:scale-[0.99] transition-[background-color,color,transform] focus-visible:outline-none focus-visible:ring-2",
                 surfaceTransitionClass,
                 rightIsDarkSurface
                   ? "bg-white text-[#181A1B] hover:bg-[#FAFBF7] focus-visible:ring-white"
@@ -1101,7 +1067,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               Explore Possibilities
             </button>
 
-            <div className="flex items-center md:hidden">
+            <div className="flex items-center lg:hidden">
               <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
                 <SheetTrigger asChild>
                   <button
@@ -1147,7 +1113,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                         }
                       : undefined
                   }
-                  className="inset-x-2.5 flex min-h-[68dvh] flex-col gap-0 overflow-y-auto rounded-t-[4px] rounded-b-none border border-b-0 border-[#D0CDD3] bg-white p-0 text-[#181A1B] md:hidden"
+                  className="inset-x-2.5 flex min-h-[68dvh] flex-col gap-0 overflow-y-auto rounded-t-[4px] rounded-b-none border border-b-0 border-[#D0CDD3] bg-white p-0 text-[#181A1B] lg:hidden"
                 >
                   <SheetTitle className="sr-only">
                     Univens Mobile Navigation
@@ -1156,73 +1122,23 @@ export const Navbar: React.FC<NavbarProps> = ({
                     Browse Univens offerings, homepage sections, and capability blueprints.
                   </SheetDescription>
 
-                  {/* Top Full-Bleed Desktop Slideshow Cover Banner with Frosted Glass & Slide-Down Close Gesture */}
+                  {/* Top Full-Bleed Static White Studio Cover Banner with Slide-Down Close Gesture */}
                   <div
                     onPointerDown={handleCoverPointerDown}
                     onPointerMove={handleCoverPointerMove}
                     onPointerUp={finishCoverDrag}
                     onPointerCancel={finishCoverDrag}
                     onClickCapture={handleCoverClickCapture}
-                    className="relative flex h-[95px] w-full shrink-0 touch-none select-none flex-col justify-between overflow-hidden rounded-t-[4px] border-b border-[#181A1B]/12 bg-[#181A1B] px-5 pt-2.5 pb-3.5 cursor-grab active:cursor-grabbing"
+                    className="relative flex h-[95px] w-full shrink-0 touch-none select-none flex-col justify-between overflow-hidden rounded-t-[4px] border-b border-[#D0CDD3]/80 bg-white px-5 pt-2.5 pb-3.5 cursor-grab active:cursor-grabbing"
                   >
-                    {/* Continuous Lap-Dissolve Desktop Hero Slideshow */}
-                    <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0">
-                      {DESKTOP_HERO_SLIDES.map((slide, idx) => {
-                        const isActive = idx === coverSlide;
-                        const isPrev = idx === prevCoverSlide;
-                        const isVisible = isActive || isPrev;
-
-                        return (
-                          <motion.div
-                            key={slide.id}
-                            initial={{ opacity: idx === 0 ? 1 : 0 }}
-                            animate={{ opacity: isVisible ? 1 : 0 }}
-                            transition={{
-                              duration: isActive ? 2.6 : 0,
-                              ease: [0.37, 0, 0.25, 1],
-                            }}
-                            className={cn(
-                              "absolute inset-0 overflow-hidden will-change-[opacity]",
-                              isActive ? "z-[2]" : isPrev ? "z-[1]" : "z-0"
-                            )}
-                          >
-                            <img
-                              src={slide.src}
-                              alt=""
-                              decoding="async"
-                              referrerPolicy="no-referrer"
-                              className={cn(
-                                "h-full w-full scale-105 object-cover",
-                                slide.positionClass
-                              )}
-                            />
-                            {slide.videoSrc && (
-                              <CoverVideoLayer
-                                key={slide.videoSrc}
-                                src={slide.videoSrc}
-                                poster={slide.src}
-                                positionClass={slide.positionClass}
-                                isActive={isActive}
-                                shouldLoop={DESKTOP_HERO_SLIDES.length <= 1}
-                                onVideoEnded={advanceCoverSlide}
-                              />
-                            )}
-                          </motion.div>
-                        );
-                      })}
-                    </div>
-
-                    {/* Flat scrim — keeps photography recognizable with crisp text contrast */}
-                    <div
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-0 z-[3] bg-[#181A1B]/40"
-                    />
+                    {/* Static Studio White Cover Backdrop */}
+                    <ReferenceGlobeBackdrop variant="cover" />
 
                     {/* Top Row: Subtle Dismiss Action */}
                     <div className="relative z-10 flex items-center justify-end">
                       <SheetClose
                         aria-label="Close navigation menu"
-                        className="-mr-1.5 inline-flex h-7 w-7 items-center justify-center bg-transparent text-white/90 transition-opacity hover:text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                        className="-mr-1.5 inline-flex h-7 w-7 items-center justify-center bg-transparent text-[#181A1B]/80 transition-opacity hover:text-[#181A1B] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#181A1B]"
                       >
                         <X className="h-4 w-4" strokeWidth={2} />
                       </SheetClose>
@@ -1234,11 +1150,11 @@ export const Navbar: React.FC<NavbarProps> = ({
                         type="button"
                         onClick={() => handleLinkClick("home")}
                         aria-label="Univens Home"
-                        className="inline-flex items-center rounded-[2px] py-0.5 text-left transition-opacity hover:opacity-90 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                        className="inline-flex items-center rounded-[2px] py-0.5 text-left transition-opacity hover:opacity-85 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#181A1B]"
                       >
                         <UnivensLogo
                           variant="horizontal"
-                          surface="dark"
+                          surface="light"
                           size="compact"
                         />
                       </button>
@@ -1323,22 +1239,24 @@ export const Navbar: React.FC<NavbarProps> = ({
             transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
             onMouseEnter={openMegaMenu}
             onMouseLeave={scheduleCloseMegaMenu}
-            className="fixed left-0 right-0 top-[calc(var(--navbar-height,72px)-4px)] z-40 hidden px-4 md:block sm:px-8 lg:px-12"
+            className="fixed left-0 right-0 top-[calc(var(--navbar-height,72px)-4px)] z-40 hidden px-4 lg:block lg:px-12"
           >
             <div className="relative mx-auto w-full max-w-[1920px] overflow-hidden rounded-[4px] border border-[#181A1B]/12 bg-white text-[#181A1B]">
 
-              <div className="relative z-10 px-6 py-8 lg:px-10 lg:py-10">
-                <div className="grid grid-cols-12 gap-8 lg:gap-12">
+              <div className="relative z-10 px-6 py-7 lg:px-10 lg:py-9">
+                <div className="grid grid-cols-12 gap-8 lg:gap-10">
                   {/* Column 1: Core Strengths */}
                   <div className="col-span-3 flex flex-col justify-between">
                     <div>
-                      <p className="mb-4 text-xs font-semibold tracking-[0.12em] text-[#555555]">
+                      <p className="mb-2.5 px-2.5 font-sans text-[13px] font-medium tracking-[0.02em] text-[#555555]">
                         Our core strengths
                       </p>
-                      <ul className="space-y-1.5">
+                      <ul className="space-y-0.5">
                         {CORE_STRENGTHS.map((pillar) => {
                           const isHovered = previewStrength.id === pillar.id;
                           const isSelectedRoute = activeOfferingId === pillar.id;
+                          const isActive = isHovered || isSelectedRoute;
+                          const PillarIcon = STRENGTH_ICONS[pillar.id] ?? Compass;
                           return (
                             <li key={pillar.id}>
                               <button
@@ -1349,20 +1267,32 @@ export const Navbar: React.FC<NavbarProps> = ({
                                 onFocus={() => setPreviewStrengthId(pillar.id)}
                                 onClick={() => handleOfferingSelect(pillar.id)}
                                 className={cn(
-                                  "group flex w-full items-center justify-between py-1 text-left font-display text-base transition-colors duration-300 cursor-pointer focus-visible:outline-none",
-                                  isHovered || isSelectedRoute
-                                    ? "font-medium text-[#135126]"
-                                    : "font-normal text-[#555555] hover:text-[#181A1B]"
+                                  "group flex w-full items-center justify-between gap-3 rounded-[6px] px-2.5 py-2 text-left font-sans text-[14px] leading-[1.35] transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#135126]",
+                                  isActive
+                                    ? "bg-[#181A1B]/[0.05] font-medium text-[#135126]"
+                                    : "font-normal text-[#181A1B] hover:bg-[#181A1B]/[0.04]"
                                 )}
                               >
-                                <span>{pillar.name}</span>
+                                <span className="flex min-w-0 items-center gap-3">
+                                  <PillarIcon
+                                    className={cn(
+                                      "h-[17px] w-[17px] shrink-0 transition-colors duration-150",
+                                      isActive
+                                        ? "text-[#135126]"
+                                        : "text-[#181A1B]/75 group-hover:text-[#181A1B]"
+                                    )}
+                                    strokeWidth={1.65}
+                                  />
+                                  <span className="truncate">{pillar.name}</span>
+                                </span>
                                 <ChevronRight
                                   className={cn(
-                                    "h-4 w-4 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
-                                    isHovered || isSelectedRoute
-                                      ? "opacity-100 translate-x-0"
-                                      : "opacity-0 -translate-x-1 group-hover:opacity-65 group-hover:translate-x-0"
+                                    "h-4 w-4 shrink-0 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]",
+                                    isActive
+                                      ? "opacity-100 translate-x-0 text-[#135126]"
+                                      : "opacity-0 -translate-x-1 text-[#555555] group-hover:opacity-70 group-hover:translate-x-0"
                                   )}
+                                  strokeWidth={1.75}
                                 />
                               </button>
                             </li>
@@ -1371,63 +1301,82 @@ export const Navbar: React.FC<NavbarProps> = ({
                       </ul>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => handleOfferingSelect(null)}
-                      className="mt-6 inline-flex w-fit items-center gap-1.5 text-sm font-medium text-[#181A1B] transition-colors hover:text-[#135126] cursor-pointer"
-                    >
-                      <span>View all offerings</span>
-                      <ArrowRight className="h-3.5 w-3.5" />
-                    </button>
+                    <div className="mt-4 border-t border-[#D0CDD3]/70 pt-3">
+                      <button
+                        type="button"
+                        onClick={() => handleOfferingSelect(null)}
+                        className="group flex w-full items-center justify-between gap-3 rounded-[6px] px-2.5 py-2 text-left font-sans text-[14px] font-medium leading-[1.35] text-[#181A1B] transition-colors duration-150 hover:bg-[#181A1B]/[0.04] hover:text-[#135126] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#135126]"
+                      >
+                        <span className="flex items-center gap-3">
+                          <ArrowRight
+                            className="h-[17px] w-[17px] shrink-0 text-[#181A1B]/75 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-[#135126]"
+                            strokeWidth={1.65}
+                          />
+                          <span>View all offerings</span>
+                        </span>
+                      </button>
+                    </div>
                   </div>
 
                   {/* Column 2: Capabilities under selected strength */}
-                  <div className="col-span-5 border-l border-[#D0CDD3] pl-8">
-                    <p className="font-display text-lg font-medium text-[#181A1B]">
-                      {previewStrength.name}
-                    </p>
-                    <p className="mt-1 text-sm font-light text-[#555555]">
-                      {previewStrength.tagline}
-                    </p>
-                    <ul className="mt-5 grid grid-cols-2 gap-x-6 gap-y-2.5">
-                      {previewStrength.deliverables.map((deliverable) => (
-                        <li key={deliverable}>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              handleOfferingSelect(previewStrength.id)
-                            }
-                            className="text-left text-sm font-normal text-[#555555] transition-colors duration-150 hover:text-[#181A1B] cursor-pointer focus-visible:outline-none"
-                          >
-                            {deliverable}
-                          </button>
-                        </li>
-                      ))}
+                  <div className="col-span-5 border-l border-[#D0CDD3]/80 pl-8">
+                    <div className="px-2.5">
+                      <p className="font-display text-[17px] font-medium leading-[1.3] tracking-[-0.01em] text-[#181A1B]">
+                        {previewStrength.name}
+                      </p>
+                      <p className="mt-1 font-sans text-[14px] font-normal leading-[1.5] text-[#555555]">
+                        {previewStrength.tagline}
+                      </p>
+                    </div>
+                    <ul className="mt-4 grid grid-cols-2 gap-x-2 gap-y-0.5">
+                      {previewStrength.deliverables.map((deliverable) => {
+                        const ServiceIcon = SERVICE_ICONS[deliverable] ?? Compass;
+                        return (
+                          <li key={deliverable}>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handleOfferingSelect(previewStrength.id)
+                              }
+                              className="group flex w-full items-center gap-3 rounded-[6px] px-2.5 py-2 text-left font-sans text-[14px] font-normal leading-[1.35] text-[#181A1B] transition-colors duration-150 hover:bg-[#181A1B]/[0.045] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#135126]"
+                            >
+                              <ServiceIcon
+                                className="h-[17px] w-[17px] shrink-0 text-[#181A1B]/70 transition-colors duration-150 group-hover:text-[#135126]"
+                                strokeWidth={1.65}
+                              />
+                              <span className="min-w-0">{deliverable}</span>
+                            </button>
+                          </li>
+                        );
+                      })}
                     </ul>
                   </div>
 
                   {/* Column 3: Direct Action */}
-                  <div className="col-span-4 flex flex-col justify-between border-l border-[#D0CDD3] pl-8">
-                    <div className="space-y-2">
-                      <p className="font-display text-lg font-normal text-[#181A1B]">
+                  <div className="col-span-4 flex flex-col justify-between border-l border-[#D0CDD3]/80 pl-8">
+                    <div className="space-y-1.5">
+                      <p className="font-display text-[17px] font-medium leading-[1.3] tracking-[-0.01em] text-[#181A1B]">
                         Connect opportunity with capability.
                       </p>
-                      <p className="text-sm font-light leading-relaxed text-[#555555]">
+                      <p className="font-sans text-[14px] font-normal leading-[1.55] text-[#555555]">
                         We help turn business priorities into execution.
                       </p>
                     </div>
 
-                    <div className="mt-6 flex flex-col items-start gap-2.5">
+                    <div className="mt-6 flex flex-col items-start">
                       <button
                         type="button"
                         onClick={() => {
                           setMegaOpen(false);
                           onOpenBrief("brief", previewStrength.name);
                         }}
-                        className="inline-flex items-center gap-1.5 text-sm font-medium text-[#135126] transition-colors hover:text-[#181A1B] cursor-pointer"
+                        className="group -mx-2.5 inline-flex items-center gap-2.5 rounded-[6px] px-2.5 py-2 font-sans text-[14px] font-medium leading-[1.35] text-[#135126] transition-colors duration-150 hover:bg-[#E5F4EA]/70 hover:text-[#181A1B] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#135126]"
                       >
+                        <ArrowUpRight
+                          className="h-[17px] w-[17px] shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                          strokeWidth={1.75}
+                        />
                         <span>Let&apos;s explore what&apos;s possible</span>
-                        <ArrowUpRight className="h-4 w-4" />
                       </button>
                     </div>
                   </div>

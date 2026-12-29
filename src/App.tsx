@@ -16,10 +16,10 @@ import { HomePage } from "./pages/HomePage";
 
 const TRACKED_SECTIONS: HomeSection[] = [
   "home",
+  "about",
   "offerings",
   "possibilities",
   "case-studies",
-  "about",
   "contact",
 ];
 
@@ -95,7 +95,19 @@ export default function App() {
     let rafId: number | null = null;
 
     const updateActiveSection = () => {
-      const anchorOffset = window.innerHeight * 0.35;
+      const vw = window.innerWidth || document.documentElement.clientWidth || 1440;
+      const navRaw = window
+        .getComputedStyle(document.documentElement)
+        .getPropertyValue("--navbar-height");
+      const parsedNav = Number.parseFloat(navRaw);
+      const navH =
+        Number.isFinite(parsedNav) && parsedNav > 0
+          ? parsedNav
+          : vw < 768
+            ? 56
+            : 72;
+      const canvasH = Math.max(1, window.innerHeight - navH);
+      const anchorOffset = navH + canvasH * 0.32;
       let current: HomeSection = "home";
 
       for (const sectionId of TRACKED_SECTIONS) {
@@ -170,7 +182,7 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen flex flex-col bg-white text-[#181A1B]">
+      <div className="min-h-screen flex flex-col overflow-x-clip bg-white text-[#181A1B]">
         <Navbar
           activeSection={activeSection}
           activeOfferingId={activeStrength}
@@ -178,10 +190,11 @@ export default function App() {
           onOpenBrief={handleOpenBrief}
         />
 
-        <main className="flex-1">
+        <main className="flex-1 min-w-0">
           <HomePage
             activeStrength={activeStrength}
             onSelectStrength={setActiveStrength}
+            onNavigateToOffering={(id) => handleNavigate("offerings", id)}
             onOpenBrief={handleOpenBrief}
           />
         </main>

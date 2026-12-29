@@ -63,12 +63,15 @@ const ClientBannerLogo: React.FC<{ variant: CaseStudyItem["logoVariant"] }> = ({
       >
         <path
           d="M32 25C25 25 14 19 10 8C20 7 30 13 32 25Z"
-          fill="currentColor"
-          fillOpacity="0.92"
+          stroke="currentColor"
+          strokeWidth="1.65"
+          strokeLinejoin="round"
         />
         <path
           d="M32 25C36 14 45 6 56 5C53 16 43 24 32 25Z"
-          fill="currentColor"
+          stroke="currentColor"
+          strokeWidth="1.65"
+          strokeLinejoin="round"
         />
       </svg>
       <div className="flex items-start leading-none">
@@ -132,7 +135,13 @@ const CalloutEditorialArt: React.FC<{
   );
 };
 
-export const CaseStudiesSection: React.FC = () => {
+interface CaseStudiesSectionProps {
+  isDarkSurface?: boolean;
+}
+
+export const CaseStudiesSection: React.FC<CaseStudiesSectionProps> = ({
+  isDarkSurface = false,
+}) => {
   const total = CASE_STUDIES.length;
   const infiniteSlides = useMemo(
     () => [...CASE_STUDIES, ...CASE_STUDIES, ...CASE_STUDIES],
@@ -142,52 +151,15 @@ export const CaseStudiesSection: React.FC = () => {
   const shouldReduceMotion = useReducedMotion();
   const sectionRef = useRef<HTMLElement | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
+  const mobileTrackRef = useRef<HTMLDivElement | null>(null);
   const slideRefs = useRef<(HTMLElement | null)[]>([]);
+  const mobileSlideRefs = useRef<(HTMLElement | null)[]>([]);
   const virtualIndexRef = useRef(total);
   const rafRef = useRef<number | null>(null);
   const isProgrammaticScrollRef = useRef(false);
   const snapIdleTimerRef = useRef<number | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
-  const [isDarkSurfaceRevealed, setIsDarkSurfaceRevealed] = useState(false);
-
-  useEffect(() => {
-    let checkRafId: number | null = null;
-
-    const checkScrollReveal = () => {
-      checkRafId = null;
-      const currentEl = sectionRef.current;
-      if (!currentEl) return;
-      const rect = currentEl.getBoundingClientRect();
-      const viewportH =
-        window.innerHeight || document.documentElement.clientHeight;
-      if (rect.height <= 0 || viewportH <= 0) return;
-
-      const triggerOffset = 50;
-      const bottomThreshold = Math.min(viewportH, rect.height) - triggerOffset;
-      const shouldReveal =
-        rect.top <= triggerOffset && rect.bottom >= bottomThreshold;
-
-      setIsDarkSurfaceRevealed((prev) =>
-        prev === shouldReveal ? prev : shouldReveal
-      );
-    };
-
-    const scheduleCheck = () => {
-      if (checkRafId !== null) return;
-      checkRafId = window.requestAnimationFrame(checkScrollReveal);
-    };
-
-    checkScrollReveal();
-    window.addEventListener("scroll", scheduleCheck, { passive: true });
-    window.addEventListener("resize", scheduleCheck, { passive: true });
-    return () => {
-      if (checkRafId !== null) {
-        window.cancelAnimationFrame(checkRafId);
-      }
-      window.removeEventListener("scroll", scheduleCheck);
-      window.removeEventListener("resize", scheduleCheck);
-    };
-  }, []);
+  const [mobileActiveIndex, setMobileActiveIndex] = useState(0);
 
   const getCycleWidth = useCallback(() => {
     const firstMid = slideRefs.current[total];
@@ -373,32 +345,48 @@ export const CaseStudiesSection: React.FC = () => {
     }, 150);
   };
 
+  const handleMobileTrackScroll = () => {
+    const mobileTrack = mobileTrackRef.current;
+    if (!mobileTrack || mobileTrack.clientWidth <= 0) return;
+    const nextIdx = Math.round(
+      mobileTrack.scrollLeft / mobileTrack.clientWidth
+    );
+    const bounded = Math.max(0, Math.min(total - 1, nextIdx));
+    setMobileActiveIndex(bounded);
+  };
+
   const handleStep = (delta: number) => {
-    scrollToVirtualIndex(virtualIndexRef.current + delta);
+    const desktopTrack = trackRef.current;
+    if (desktopTrack && desktopTrack.offsetParent !== null) {
+      scrollToVirtualIndex(virtualIndexRef.current + delta);
+      return;
+    }
+
+    const mobileTrack = mobileTrackRef.current;
+    if (!mobileTrack) return;
+    const nextIdx = (mobileActiveIndex + delta + total) % total;
+    const targetSlide = mobileSlideRefs.current[nextIdx];
+    const targetLeft = targetSlide ? targetSlide.offsetLeft : 0;
+    mobileTrack.scrollTo({
+      left: targetLeft,
+      behavior: shouldReduceMotion ? "auto" : "smooth",
+    });
+    setMobileActiveIndex(nextIdx);
   };
 
   return (
     <section
       ref={sectionRef}
       id="case-studies"
-      data-dusk-section
-      data-dusk-active={isDarkSurfaceRevealed ? "true" : "false"}
-      className="relative overflow-x-clip bg-white py-24 sm:py-28 lg:flex lg:min-h-[100dvh] lg:flex-col lg:justify-center lg:py-32"
+      className="relative flex min-h-[100dvh] flex-col justify-center overflow-x-clip bg-white pt-[calc(var(--navbar-height,56px)+1rem)] pb-5 sm:pt-[calc(var(--navbar-height,72px)+1.5rem)] sm:pb-6 lg:pt-[calc(var(--navbar-height,72px)+1.5rem)] lg:pb-8"
     >
-      {/* Flat Dusk Background with soft feathered top/bottom transition */}
+      {/* Synced Solid Dark Background while Possibilities content remains in view */}
       <div
         aria-hidden="true"
-        data-dusk-bg
-        style={{
-          backgroundColor: "#181A1B",
-          WebkitMaskImage:
-            "linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.48) 36px, black 78px, black calc(100% - 78px), rgba(0, 0, 0, 0.48) calc(100% - 36px), transparent 100%)",
-          maskImage:
-            "linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.48) 36px, black 78px, black calc(100% - 78px), rgba(0, 0, 0, 0.48) calc(100% - 36px), transparent 100%)",
-        }}
+        style={{ backgroundColor: "#181A1B" }}
         className={cn(
           "pointer-events-none absolute inset-0 z-0 transition-opacity duration-[620ms] ease-in will-change-[opacity]",
-          isDarkSurfaceRevealed ? "opacity-100" : "opacity-0"
+          isDarkSurface ? "opacity-100" : "opacity-0"
         )}
       />
 
@@ -410,24 +398,35 @@ export const CaseStudiesSection: React.FC = () => {
         className="relative z-10 mx-auto flex w-full max-w-[1920px] flex-col px-4 sm:px-8 lg:px-12"
       >
         {/* Top Header Row */}
-        <div className="flex shrink-0 items-end justify-between gap-4">
+        <div className="flex shrink-0 items-center justify-between gap-4 sm:items-end">
           <h2
-            style={{ color: "var(--dusk-heading-color, #181A1B)" }}
-            className="max-w-2xl font-display text-[22px] font-normal leading-[1.25] tracking-[-0.01em] text-[#181A1B] transition-colors duration-[620ms] ease-in sm:text-[28px] lg:text-[28px] xl:text-[30px]"
+            className={cn(
+              "max-w-2xl font-display text-[21px] font-normal leading-[1.25] tracking-[-0.01em] transition-colors duration-[620ms] ease-in sm:text-[28px] lg:text-[28px] xl:text-[30px]",
+              isDarkSurface ? "text-white" : "text-[#181A1B]"
+            )}
           >
             See how Univens is helping their clients.
           </h2>
 
-          <div className="hidden items-center gap-1 lg:flex">
+          <div className="flex shrink-0 items-center gap-1">
             <button
               type="button"
               onClick={() => handleStep(-1)}
               aria-label="Previous case study"
-              style={{ color: "var(--dusk-heading-color, #181A1B)" }}
-              className="group inline-flex h-10 w-10 items-center justify-center bg-transparent text-[#181A1B] transition-colors duration-[620ms] ease-in cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#135126]"
+              className={cn(
+                "group inline-flex h-9 w-9 items-center justify-center bg-transparent cursor-pointer transition-colors duration-[620ms] ease-in focus-visible:outline-none focus-visible:ring-2 sm:h-10 sm:w-10",
+                isDarkSurface
+                  ? "text-white focus-visible:ring-white"
+                  : "text-[#181A1B] focus-visible:ring-[#135126]"
+              )}
             >
               <ArrowLeft
-                className="h-4 w-4 transition-colors duration-200 group-hover:text-[var(--dusk-ctrl-hover-fg)]"
+                className={cn(
+                  "h-4 w-4 transition-colors duration-200",
+                  isDarkSurface
+                    ? "group-hover:text-[#FFBB40]"
+                    : "group-hover:text-[#135126]"
+                )}
                 strokeWidth={1.65}
               />
             </button>
@@ -435,37 +434,51 @@ export const CaseStudiesSection: React.FC = () => {
               type="button"
               onClick={() => handleStep(1)}
               aria-label="Next case study"
-              style={{ color: "var(--dusk-heading-color, #181A1B)" }}
-              className="group inline-flex h-10 w-10 items-center justify-center bg-transparent text-[#181A1B] transition-colors duration-[620ms] ease-in cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#135126]"
+              className={cn(
+                "group inline-flex h-9 w-9 items-center justify-center bg-transparent cursor-pointer transition-colors duration-[620ms] ease-in focus-visible:outline-none focus-visible:ring-2 sm:h-10 sm:w-10",
+                isDarkSurface
+                  ? "text-white focus-visible:ring-white"
+                  : "text-[#181A1B] focus-visible:ring-[#135126]"
+              )}
             >
               <ArrowRight
-                className="h-4 w-4 transition-colors duration-200 group-hover:text-[var(--dusk-ctrl-hover-fg)]"
+                className={cn(
+                  "h-4 w-4 transition-colors duration-200",
+                  isDarkSurface
+                    ? "group-hover:text-[#FFBB40]"
+                    : "group-hover:text-[#135126]"
+                )}
                 strokeWidth={1.65}
               />
             </button>
           </div>
         </div>
 
-        {/* MOBILE / TABLET VIEW (< lg): Complete Card Visible Within Mobile Viewport + Strict 3:2 Banner */}
-        <div className="mt-6 grid grid-cols-1 gap-7 sm:mt-8 lg:hidden">
-          {CASE_STUDIES.map((study) => {
-            const pairedRows = study.workDeliveredLeft.map((leftItem, idx) => ({
+        {/* MOBILE / TABLET VIEW (< lg): Single-Card-Per-View Snap Carousel Fitted to Viewport */}
+        <div
+          ref={mobileTrackRef}
+          onScroll={handleMobileTrackScroll}
+          className="mt-4 flex w-full min-w-0 gap-4 overflow-x-auto snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mt-5 lg:hidden"
+        >
+          {CASE_STUDIES.map((study, idx) => {
+            const pairedRows = study.workDeliveredLeft.map((leftItem, rIdx) => ({
               left: leftItem,
-              right: study.workDeliveredRight[idx] ?? "",
+              right: study.workDeliveredRight[rIdx] ?? "",
             }));
 
             return (
               <article
                 key={study.id}
-                style={{
-                  borderColor: isDarkSurfaceRevealed
-                    ? "rgba(255,255,255,0.28)"
-                    : "#D0CDD3",
+                ref={(el) => {
+                  mobileSlideRefs.current[idx] = el;
                 }}
-                className="flex flex-col overflow-hidden rounded-[4px] border bg-white transition-colors duration-[620ms] ease-in"
+                className={cn(
+                  "flex w-full shrink-0 snap-center flex-col overflow-hidden rounded-[4px] border bg-white transition-colors duration-[620ms] ease-in",
+                  isDarkSurface ? "border-white/25" : "border-[#D0CDD3]"
+                )}
               >
-                {/* Compact 3:1 cover banner (50% reduced height from 3:2) */}
-                <div className="relative aspect-[3/1] w-full shrink-0 overflow-hidden bg-[#181A1B]">
+                {/* Compact 7:2 cover banner */}
+                <div className="relative aspect-[7/2] w-full shrink-0 overflow-hidden bg-[#181A1B] sm:aspect-[3/1]">
                   <img
                     src={study.heroImage}
                     alt={study.heroAlt}
@@ -483,8 +496,8 @@ export const CaseStudiesSection: React.FC = () => {
                 </div>
 
                 {/* Compact Engagement & Status Band */}
-                <div className="flex items-start justify-between gap-3 bg-[#103018] px-4 py-2.5 text-white sm:px-6 sm:py-3">
-                  <div>
+                <div className="flex items-start justify-between gap-3 bg-[#103018] px-4 py-2 text-white sm:px-6 sm:py-3">
+                  <div className="min-w-0 flex-1">
                     <span className="block font-sans text-[10.5px] font-normal leading-tight text-[#A1B9A8] sm:text-[11px]">
                       Engagement
                     </span>
@@ -503,46 +516,46 @@ export const CaseStudiesSection: React.FC = () => {
                 </div>
 
                 {/* Compact Editorial Body Fitted to Mobile Viewport */}
-                <div className="flex flex-1 flex-col bg-white px-4 pt-3.5 pb-4 sm:px-6 sm:pt-5 sm:pb-6">
-                  <h3 className="font-display text-[22px] font-semibold leading-[1.15] tracking-[-0.02em] text-[#181A1B] sm:text-[26px]">
+                <div className="flex flex-1 flex-col bg-white px-4 pt-3 pb-3.5 sm:px-6 sm:pt-5 sm:pb-6">
+                  <h3 className="font-display text-[20px] font-semibold leading-[1.15] tracking-[-0.02em] text-[#181A1B] sm:text-[26px]">
                     {study.client}
                   </h3>
 
                   {study.subtitle && (
-                    <p className="mt-1 font-sans text-[11.5px] font-normal text-[#666A6E] sm:text-xs">
+                    <p className="mt-0.5 font-sans text-[11px] font-normal text-[#666A6E] sm:text-xs">
                       {study.subtitle}
                     </p>
                   )}
 
-                  <div className="mt-3 sm:mt-4">
-                    <h4 className="font-sans text-xs font-semibold leading-[1.3] text-[#181A1B] sm:text-sm">
+                  <div className="mt-2.5 sm:mt-4">
+                    <h4 className="font-sans text-[11.5px] font-semibold leading-[1.3] text-[#181A1B] sm:text-sm">
                       Challenge:
                     </h4>
-                    <p className="mt-0.5 font-sans text-[12.5px] font-normal leading-[1.48] text-[#333638] sm:text-sm sm:leading-[1.55]">
+                    <p className="mt-0.5 font-sans text-[12px] font-normal leading-[1.42] text-[#333638] sm:text-sm sm:leading-[1.55]">
                       {study.challenge}
                     </p>
                   </div>
 
-                  <div className="mt-2.5 sm:mt-3.5">
-                    <h4 className="font-sans text-xs font-semibold leading-[1.3] text-[#181A1B] sm:text-sm">
+                  <div className="mt-2 sm:mt-3.5">
+                    <h4 className="font-sans text-[11.5px] font-semibold leading-[1.3] text-[#181A1B] sm:text-sm">
                       Our Role:
                     </h4>
-                    <p className="mt-0.5 font-sans text-[12.5px] font-normal leading-[1.48] text-[#333638] sm:text-sm sm:leading-[1.55]">
+                    <p className="mt-0.5 font-sans text-[12px] font-normal leading-[1.42] text-[#333638] sm:text-sm sm:leading-[1.55]">
                       {study.role}
                     </p>
                   </div>
 
-                  <div className="mt-3 sm:mt-4">
-                    <h4 className="font-sans text-xs font-semibold leading-[1.3] text-[#181A1B] sm:text-sm">
+                  <div className="mt-2.5 sm:mt-4">
+                    <h4 className="font-sans text-[11.5px] font-semibold leading-[1.3] text-[#181A1B] sm:text-sm">
                       Work Delivered
                     </h4>
-                    <div className="mt-1.5 grid grid-cols-2 gap-x-3 gap-y-1 sm:mt-2 sm:gap-x-6 sm:gap-y-1.5">
+                    <div className="mt-1 grid grid-cols-2 gap-x-3 gap-y-1 sm:mt-2 sm:gap-x-6 sm:gap-y-1.5">
                       {pairedRows.map((row, idx) => (
                         <React.Fragment key={`${study.id}-mobile-row-${idx}`}>
-                          <span className="font-sans text-[11.5px] font-normal leading-[1.35] text-[#555555] sm:text-[13px]">
+                          <span className="min-w-0 break-words font-sans text-[11.5px] font-normal leading-[1.32] text-[#555555] sm:text-[13px]">
                             {row.left}
                           </span>
-                          <span className="font-sans text-[11.5px] font-normal leading-[1.35] text-[#555555] sm:text-[13px]">
+                          <span className="min-w-0 break-words font-sans text-[11.5px] font-normal leading-[1.32] text-[#555555] sm:text-[13px]">
                             {row.right}
                           </span>
                         </React.Fragment>
@@ -550,15 +563,15 @@ export const CaseStudiesSection: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="mt-3.5 sm:mt-5">
+                  <div className="mt-3 sm:mt-5">
                     <div className="flex items-stretch overflow-hidden bg-[#103018]">
                       <CalloutEditorialArt
                         variant={study.calloutVariant}
                         idSuffix={`${study.id}-mobile`}
                         compactMobile
                       />
-                      <div className="flex flex-1 items-center px-3 py-2.5 sm:px-4 sm:py-3">
-                        <p className="font-sans text-[11.5px] font-normal leading-[1.42] text-white/95 sm:text-xs sm:leading-[1.5]">
+                      <div className="flex flex-1 items-center px-3 py-2 sm:px-4 sm:py-3">
+                        <p className="font-sans text-[11.5px] font-normal leading-[1.38] text-white/95 sm:text-xs sm:leading-[1.5]">
                           {study.summaryQuote}
                         </p>
                       </div>
@@ -589,12 +602,10 @@ export const CaseStudiesSection: React.FC = () => {
           <div
             ref={trackRef}
             onScroll={handleTrackScroll}
-            style={{
-              borderColor: isDarkSurfaceRevealed
-                ? "rgba(255,255,255,0.28)"
-                : "#D0CDD3",
-            }}
-            className="relative flex w-full overflow-x-auto rounded-[4px] border bg-white transition-colors duration-[620ms] ease-in [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:min-h-[436px] xl:min-h-[468px]"
+            className={cn(
+              "relative flex w-full overflow-x-auto rounded-[4px] border bg-white transition-colors duration-[620ms] ease-in [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:min-h-[420px] xl:min-h-[456px]",
+              isDarkSurface ? "border-white/25" : "border-[#D0CDD3]"
+            )}
           >
             {infiniteSlides.map((study, vIdx) => {
               const copyIdx = Math.floor(vIdx / total);
